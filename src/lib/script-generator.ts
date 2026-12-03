@@ -134,7 +134,26 @@ ${monitoringSteps}
 `);
 }
 
-export function generateInstallationScript(
+export type InstallScriptPhase = {
+  id: string;
+  title: string;
+  description: string;
+  code: string;
+};
+
+/** Lines a phase shows once the code block trims its leading and trailing blank lines. */
+export function installScriptPhaseLines(phase: InstallScriptPhase): number {
+  return phase.code.replace(/^\n+|\n+$/g, "").split("\n").length;
+}
+
+const MAIN_EXECUTION_MARKER = "# Main execution\n";
+
+/**
+ * Assembles the install script as ordered phases for the review UI. The
+ * phases are a pure split of the script: joining their code reproduces
+ * generateInstallationScript byte for byte.
+ */
+export function generateInstallationScriptPhases(
   dockerComposeYaml: string,
   customBashCommands: string,
   envContent?: string,
@@ -142,14 +161,14 @@ export function generateInstallationScript(
   firewallPorts = "",
   upgradeSystemPackages = false,
   hints: InstallScriptHints = emptyInstallScriptHints()
-): string {
+): InstallScriptPhase[] {
   const services = parseDocument(dockerComposeYaml).get("services");
   const serviceNames = isMap(services)
     ? services.items.flatMap(({ key }) =>
         isScalar(key) && typeof key.value === "string" ? [key.value] : []
       )
     : [];
-  let script = DOCKER_INSTALLATION_TEMPLATE.replace(
+  const preamble = DOCKER_INSTALLATION_TEMPLATE.replace(
     "${NETWORK_MODE_PLACEHOLDER}",
     isExposed ? "exposed" : "local"
   )
@@ -180,17 +199,99 @@ export function generateInstallationScript(
       renderSecretWarningEchoes(hints.secretWarnings)
     );
 
-  script += SETUP_TEMPLATE.replace(
-    "${DOCKER_COMPOSE_CONTENT}",
-    dockerComposeYaml
-  );
+  // The template defines its helper functions first; the main run starts at
+  // its own marker. If the marker ever moves, fall back to one phase.
+  const mainIndex = preamble.indexOf(MAIN_EXECUTION_MARKER);
+  const setupPhases: InstallScriptPhase[] =
+    mainIndex === -1
+      ? [
+          {
+            id: "setup",
+            title: "Setup, checks and Docker install",
+            description:
+              "Helper functions, privilege and OS checks, and the Docker install.",
+            code: preamble,
+          },
+        ]
+      : [
+          {
+            id: "helpers",
+            title: "Helper functions",
+            description:
+              "Definitions used by the steps below. Nothing in this block runs on its own.",
+            code: preamble.slice(0, mainIndex),
+          },
+          {
+            id: "system",
+            title: "System checks and Docker install",
+            description:
+              "Checks privileges, detects the OS and network, refreshes package indexes and installs Docker if needed.",
+            code: preamble.slice(mainIndex),
+          },
+        ];
+
+  const phases: InstallScriptPhase[] = [
+    ...setupPhases,
+    {
+      id: "compose",
+      title: "Write docker-compose.yml",
+      description:
+        "Writes the Compose file with every service, and prepares host bind mounts.",
+      code: SETUP_TEMPLATE.replace(
+        "${DOCKER_COMPOSE_CONTENT}",
+        () => dockerComposeYaml
+      ),
+    },
+  ];
 
   if (envContent) {
-    script += ENV_FILE_TEMPLATE.replace("${ENV_CONTENT}", envContent);
+    phases.push({
+      id: "env",
+      title: "Write .env",
+      description: "Writes the environment file with service credentials.",
+      code: ENV_FILE_TEMPLATE.replace("${ENV_CONTENT}", () => envContent),
+    });
   }
 
-  script += processCustomCommands(customBashCommands);
-  script += COMPLETION_TEMPLATE;
+  if (customBashCommands.trim() !== "") {
+    phases.push({
+      id: "services",
+      title: "Service setup commands",
+      description:
+        "Downloads and prepares the extra files some services need, such as Grafana dashboards.",
+      code: processCustomCommands(customBashCommands),
+    });
+  }
 
-  return script;
+  phases.push({
+    id: "start",
+    title: "Firewall, start services and next steps",
+    description:
+      "Configures the firewall in exposed mode, pulls the images, starts the services and prints access URLs.",
+    code: COMPLETION_TEMPLATE,
+  });
+
+  return phases;
+}
+
+export function generateInstallationScript(
+  dockerComposeYaml: string,
+  customBashCommands: string,
+  envContent?: string,
+  isExposed = false,
+  firewallPorts = "",
+  upgradeSystemPackages = false,
+  hints: InstallScriptHints = emptyInstallScriptHints()
+): string {
+  return generateInstallationScriptPhases(
+    dockerComposeYaml,
+    customBashCommands,
+    envContent,
+    isExposed,
+    firewallPorts,
+    upgradeSystemPackages,
+    hints
+  )
+    .map((phase) => phase.code)
+    .join("");
 }

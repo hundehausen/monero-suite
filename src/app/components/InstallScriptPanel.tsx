@@ -3,11 +3,13 @@
 import { useState } from "react";
 import { TbCheck, TbCopy, TbDownload } from "react-icons/tb";
 import {
+  Accordion,
   ActionIcon,
   Alert,
   Button,
   Card,
   CopyButton,
+  Group,
   List,
   Stack,
   Switch,
@@ -17,10 +19,13 @@ import {
   rem,
 } from "@mantine/core";
 import { SiGnubash } from "react-icons/si";
-import { CodeHighlightTabs } from "@mantine/code-highlight";
+import { CodeHighlight } from "@mantine/code-highlight";
+import type { InstallScriptPhase } from "@/lib/script-generator";
+import { installScriptPhaseLines } from "@/lib/script-generator";
 
 interface InstallScriptPanelProps {
   fullScript: string;
+  installPhases: InstallScriptPhase[];
   scriptSummary: string[];
   hasDefaultDomain: boolean;
   hasP2PoolInvalidAddress: boolean;
@@ -35,6 +40,7 @@ interface InstallScriptPanelProps {
 
 export default function InstallScriptPanel({
   fullScript,
+  installPhases,
   scriptSummary,
   hasDefaultDomain,
   hasP2PoolInvalidAddress,
@@ -47,6 +53,11 @@ export default function InstallScriptPanel({
   onGenerate,
 }: InstallScriptPanelProps) {
   const [verboseCommand, setVerboseCommand] = useState(false);
+  const [openPhases, setOpenPhases] = useState<string[]>([]);
+  const allPhasesOpen = openPhases.length === installPhases.length;
+
+  const toggleAllPhases = () =>
+    setOpenPhases(allPhasesOpen ? [] : installPhases.map((phase) => phase.id));
   const commandToCopy = verboseCommand
     ? verboseInstallationCommand
     : installationCommand;
@@ -93,25 +104,46 @@ export default function InstallScriptPanel({
         </List>
       </Card>
 
-      <CodeHighlightTabs
-        code={[
-          {
-            code: fullScript,
-            language: "bash",
-            fileName: "install.sh",
-            icon: <SiGnubash />,
-          },
-        ]}
-        withExpandButton
-        defaultExpanded={false}
-        maxCollapsedHeight={500}
-        styles={{
-          root: {
-            overflow: "auto",
-            borderRadius: "4px",
-          },
-        }}
-      />
+      <Stack gap="xs">
+        <Group justify="space-between" align="center">
+          <Text size="sm" fw={500}>
+            Script by phase
+          </Text>
+          <Button
+            variant="subtle"
+            size="compact-xs"
+            onClick={toggleAllPhases}
+            aria-expanded={allPhasesOpen}
+          >
+            {allPhasesOpen ? "Collapse all" : "Expand all"}
+          </Button>
+        </Group>
+        <Accordion
+          multiple
+          variant="separated"
+          value={openPhases}
+          onChange={setOpenPhases}
+          chevronSize={16}
+        >
+          {installPhases.map((phase) => (
+            <Accordion.Item key={phase.id} value={phase.id}>
+              <Accordion.Control icon={<SiGnubash size={16} />}>
+                <div>
+                  <Text size="sm" fw={500}>
+                    {phase.title}
+                  </Text>
+                  <Text size="xs" c="dimmed">
+                    {`${phase.description} · ${installScriptPhaseLines(phase)} lines`}
+                  </Text>
+                </div>
+              </Accordion.Control>
+              <Accordion.Panel p={0}>
+                <CodeHighlight language="bash" code={phase.code} radius={0} />
+              </Accordion.Panel>
+            </Accordion.Item>
+          ))}
+        </Accordion>
+      </Stack>
 
       {hasDefaultDomain && (
         <Text c="red" size="sm">

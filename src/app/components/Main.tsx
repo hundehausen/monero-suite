@@ -28,7 +28,7 @@ import {
   generateScriptSummary,
 } from "../utils";
 import {
-  generateInstallationScript,
+  generateInstallationScriptPhases,
   installScriptHintsFromConfig,
 } from "@/lib/script-generator";
 import { stringify } from "yaml";
@@ -240,9 +240,9 @@ export default function Main() {
     () => installScriptHintsFromConfig(config),
     [config]
   );
-  const fullScript = useMemo(
+  const installPhases = useMemo(
     () =>
-      generateInstallationScript(
+      generateInstallationScriptPhases(
         dockerComposeYaml,
         serviceBashCommands,
         envString || undefined,
@@ -260,6 +260,10 @@ export default function Main() {
       upgradeSystemPackages,
       installHints,
     ]
+  );
+  const fullScript = useMemo(
+    () => installPhases.map((phase) => phase.code).join(""),
+    [installPhases]
   );
 
   const scriptSummary = useMemo(
@@ -322,6 +326,7 @@ export default function Main() {
         <Tabs.Panel value="install-script" p="md">
           <InstallScriptPanel
             fullScript={fullScript}
+            installPhases={installPhases}
             scriptSummary={scriptSummary}
             hasDefaultDomain={hasDefaultDomain}
             hasP2PoolInvalidAddress={hasP2PoolInvalidAddress}

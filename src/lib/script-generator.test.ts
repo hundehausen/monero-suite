@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   CUPRATE_BASH_COMMANDS,
   generateInstallationScript,
+  generateInstallationScriptPhases,
   MONITORING_BASH_COMMANDS,
 } from "./script-generator";
 import { generateBashScriptFile } from "@/app/utils";
@@ -286,5 +287,66 @@ describe("generateInstallationScript firewall", () => {
     const script = exposedScript();
     const bashN = spawnSync("bash", ["-n"], { input: script, encoding: "utf8" });
     expect(bashN.status, bashN.stderr || bashN.stdout).toBe(0);
+  });
+});
+
+describe("generateInstallationScriptPhases", () => {
+  const phasesWith = (env?: string, bash = "") =>
+    generateInstallationScriptPhases("services: {}\n", bash, env, true, "443/tcp");
+
+  it("joins back to the same script generateInstallationScript returns", () => {
+    const args = [
+      "services: {}\n",
+      MONITORING_BASH_COMMANDS,
+      "KEY=value\n",
+      true,
+      "443/tcp",
+      true,
+    ] as const;
+    const script = generateInstallationScript(...args);
+    const joined = generateInstallationScriptPhases(...args)
+      .map((phase) => phase.code)
+      .join("");
+    expect(joined).toBe(script);
+  });
+
+  it("splits a plain script into helpers, checks, compose and start", () => {
+    expect(phasesWith().map((phase) => phase.id)).toEqual([
+      "helpers",
+      "system",
+      "compose",
+      "start",
+    ]);
+  });
+
+  it("adds .env and service phases only when they have content", () => {
+    expect(phasesWith("KEY=value\n").map((phase) => phase.id)).toContain("env");
+    expect(phasesWith(undefined, MONITORING_BASH_COMMANDS).map((p) => p.id)).toContain(
+      "services"
+    );
+  });
+
+  it("puts each part of the script in its own phase", () => {
+    const phases = phasesWith("GF_SECURITY_ADMIN_PASSWORD=secret\n", CUPRATE_BASH_COMMANDS);
+    const byId = Object.fromEntries(phases.map((phase) => [phase.id, phase.code]));
+    expect(byId.helpers).not.toContain("# Main execution");
+    expect(byId.system).toContain("install_docker");
+    expect(byId.compose).toContain("MONERO_COMPOSE_EOF");
+    expect(byId.env).toContain("GF_SECURITY_ADMIN_PASSWORD=secret");
+    expect(byId.services).toContain("Cuprated.toml");
+    expect(byId.start).toContain("setup_firewall");
+    expect(byId.start).toContain("print_next_steps");
+  });
+
+  it("keeps $ sequences in the Compose file and .env unchanged", () => {
+    const phases = generateInstallationScriptPhases(
+      "services:\n  monerod:\n    command:\n      - --rpc-login=user:pa$$word\n",
+      "",
+      "PW=pa$&x\n"
+    );
+    const byId = Object.fromEntries(phases.map((phase) => [phase.id, phase.code]));
+    expect(byId.compose).toContain("--rpc-login=user:pa$$word");
+    expect(byId.compose).not.toContain("DOCKER_COMPOSE_CONTENT");
+    expect(byId.env).toContain("PW=pa$&x");
   });
 });
