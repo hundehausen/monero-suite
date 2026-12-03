@@ -12,8 +12,8 @@ export const useZmqRpcConfig = () => {
     parseAsString.withDefault("18083")
   );
 
-  const [rpcLogin, setRpcLogin] = useSecretState("rpcLogin", "");
-  
+  const [rpcLogin, setRpcLogin] = useSecretState("rpcLogin");
+
   const [disableRpcBan, setDisableRpcBan] = useQueryState(
     "disableRpcBan",
     parseAsBoolean.withDefault(false)

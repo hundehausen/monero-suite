@@ -1,8 +1,6 @@
 import { useQueryState, parseAsBoolean, parseAsString } from "nuqs";
 import { useSecretState } from "@/hooks/use-secret-state";
 import {
-  DEFAULT_GRAFANA_ADMIN_PASSWORD,
-  DEFAULT_GRAFANA_ADMIN_USER,
   GRAFANA_LOCAL_DOMAIN,
 } from "@/lib/constants";
 
@@ -15,13 +13,9 @@ export const useMonitoringService = () => {
     "grafanaDomain",
     parseAsString.withDefault(GRAFANA_LOCAL_DOMAIN)
   );
-  const [grafanaAdminUser, setGrafanaAdminUser] = useSecretState(
-    "grafanaAdminUser",
-    DEFAULT_GRAFANA_ADMIN_USER
-  );
+  const [grafanaAdminUser, setGrafanaAdminUser] = useSecretState("grafanaAdminUser");
   const [grafanaAdminPassword, setGrafanaAdminPassword] = useSecretState(
-    "grafanaAdminPassword",
-    DEFAULT_GRAFANA_ADMIN_PASSWORD
+    "grafanaAdminPassword"
   );
 
   return {

@@ -15,6 +15,9 @@ hljs.registerLanguage('ini', iniLang);
 const highlightJsAdapter = createHighlightJsAdapter(hljs);
 
 const customTheme = createTheme({
+  // Mantine defaults every button to the arrow cursor; clickable controls
+  // should show a pointer.
+  cursorType: "pointer",
   primaryColor: "monero-orange",
   colors: {
     "monero-orange": [

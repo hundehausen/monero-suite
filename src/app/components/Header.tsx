@@ -9,6 +9,7 @@ import Logo from "../../../public/monero-suite-logo.png";
 import Hundehausen from "../../../public/hundehausen.png";
 import Seth from "../../../public/seth.png";
 import DarkModeToggle from "./DarkModeToggle";
+import ResetConfigButton from "./ResetConfigButton";
 import { useSectionFocus } from "./section-focus";
 
 const Header = () => {
@@ -138,6 +139,7 @@ const Header = () => {
             </Menu.Dropdown>
           </Menu>
         </Box>
+        <ResetConfigButton />
         <DarkModeToggle />
       </Flex>
     </Flex>

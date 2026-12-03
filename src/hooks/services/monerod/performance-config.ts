@@ -33,8 +33,7 @@ export const usePerformanceConfig = () => {
   );
   
   const [bootstrapDaemonLogin, setBootstrapDaemonLogin] = useSecretState(
-    "bootstrapDaemonLogin",
-    ""
+    "bootstrapDaemonLogin"
   );
 
   return {
