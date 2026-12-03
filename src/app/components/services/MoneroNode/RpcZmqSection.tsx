@@ -1,14 +1,19 @@
 "use client";
 
 import { useMemo } from "react";
-import { NumberInput, SimpleGrid, Switch, Title } from "@mantine/core";
+import { NumberInput, SimpleGrid, Switch, TextInput, Title } from "@mantine/core";
 import { useMonerodState, useServicesContext } from "@/hooks/services-context";
 import {
   getMonerodCollisionRoleLabel,
   getMonerodZmqPortCollisions,
 } from "@/lib/service-generators/monerod";
 import { stackNeedsZmq } from "@/lib/stack-needs-zmq";
-import { rpcLoginError } from "@/lib/schemas";
+import {
+  joinRpcLogin,
+  rpcPasswordError,
+  rpcUserError,
+  splitRpcLogin,
+} from "@/lib/schemas";
 import ExplainingLabel from "../../ExplainingLabel";
 import SecretInput from "../../SecretInput";
 import AccordionItemComponent from "../AccordionItemComponent";
@@ -24,6 +29,9 @@ const RpcZmqSection = () => {
     zmqPubBindPort,
     setZmqPubBindPort,
   } = useMonerodState();
+
+  // The login is saved as one `user:password` secret; the form shows it as two fields.
+  const { user: rpcUser, password: rpcPassword } = splitRpcLogin(rpcLogin);
 
   const { stateFunctions: s } = useServicesContext();
 
@@ -58,13 +66,26 @@ const RpcZmqSection = () => {
       title={<Title order={4}>RPC/ZMQ</Title>}
     >
       <SimpleGrid cols={1} spacing="md">
+        <TextInput
+          label={
+            <ExplainingLabel
+              label="RPC user"
+              explanation="Username for RPC authentication. Leave both fields empty to run the RPC server without a login."
+            />
+          }
+          value={rpcUser}
+          onChange={(event) =>
+            setRpcLogin(joinRpcLogin(event.currentTarget.value, rpcPassword))
+          }
+          autoComplete="off"
+          error={rpcUserError(rpcUser, rpcPassword) ?? undefined}
+        />
         <SecretInput
-          label="RPC Login"
-          explanation="Require username:password authentication for the RPC server. All RPC clients must provide these credentials. Stored in this browser only, not in the shareable URL."
-          value={rpcLogin}
-          onChange={setRpcLogin}
-          placeholder="username:password"
-          error={rpcLoginError(rpcLogin)}
+          label="RPC password"
+          explanation="Password for RPC authentication. Every RPC client must send it. Stored in this browser only, not in the shareable URL."
+          value={rpcPassword}
+          onChange={(password) => setRpcLogin(joinRpcLogin(rpcUser, password))}
+          error={rpcPasswordError(rpcUser, rpcPassword)}
         />
         <Switch
           label={

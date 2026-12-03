@@ -10,6 +10,10 @@ import {
   envCredentialSchema,
   envCredentialError,
   rpcLoginError,
+  joinRpcLogin,
+  rpcPasswordError,
+  rpcUserError,
+  splitRpcLogin,
   MONERO_ADDRESS_BASE58,
   MONERO_ADDRESS_REGEX,
   MONERO_PRIMARY_ADDRESS_PREFIX,
@@ -205,6 +209,52 @@ describe("envCredentialSchema", () => {
     expect(rpcLoginError("")).toBeNull();
     expect(rpcLoginError("user:secret")).toBeNull();
     expect(rpcLoginError("nocolon")).toBe("Format: username:password");
+  });
+});
+
+describe("RPC login fields", () => {
+  it("splits a stored login at the first colon", () => {
+    expect(splitRpcLogin("user:secret")).toEqual({ user: "user", password: "secret" });
+    expect(splitRpcLogin("user:p@$$w0rd")).toEqual({
+      user: "user",
+      password: "p@$$w0rd",
+    });
+    expect(splitRpcLogin("nocolon")).toEqual({ user: "nocolon", password: "" });
+    expect(splitRpcLogin("")).toEqual({ user: "", password: "" });
+  });
+
+  it("joins two fields back into a login the server schema accepts", () => {
+    const joined = joinRpcLogin("user", "p@$$w0rd");
+    expect(joined).toBe("user:p@$$w0rd");
+    expect(rpcLoginError(joined)).toBeNull();
+    expect(joinRpcLogin("", "")).toBe("");
+  });
+
+  it("flags a missing username or password on that field only", () => {
+    expect(rpcUserError("", "")).toBeNull();
+    expect(rpcPasswordError("", "")).toBeNull();
+    expect(rpcUserError("", "secret")).toBe("Enter a username");
+    expect(rpcPasswordError("", "secret")).toBeNull();
+    expect(rpcUserError("user", "")).toBeNull();
+    expect(rpcPasswordError("user", "")).toBe("Enter a password");
+  });
+
+  it("flags characters the server schema rejects", () => {
+    expect(rpcUserError("u ser", "")).toBe("Use letters, numbers, _ and - only");
+    expect(rpcPasswordError("user", "pa ss")).toBe(
+      "Use letters, numbers and _!@#$%^&*()- only"
+    );
+  });
+
+  it("agrees with the server schema for every split of a valid login", () => {
+    const valid = ["user:secret", "a_1:p@$$w0rd-x", "Bob_Smith:!@#$%^&*()-_9"];
+    for (const login of valid) {
+      expect(rpcLoginError(login)).toBeNull();
+      const { user, password } = splitRpcLogin(login);
+      expect(rpcUserError(user, password)).toBeNull();
+      expect(rpcPasswordError(user, password)).toBeNull();
+      expect(joinRpcLogin(user, password)).toBe(login);
+    }
   });
 });
 

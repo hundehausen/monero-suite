@@ -176,6 +176,53 @@ export function rpcLoginError(value: string): string | null {
   return "Format: username:password";
 }
 
+/** Character classes of rpcLoginSchema, kept in step with its regex. */
+const RPC_USER_PATTERN = /^[a-zA-Z0-9_-]+$/;
+const RPC_PASSWORD_PATTERN = /^[a-zA-Z0-9_!@#$%^&*()-]+$/;
+
+export type RpcLoginParts = {
+  user: string;
+  password: string;
+};
+
+/** Splits a stored `user:password` at the first colon. The password may not contain one. */
+export function splitRpcLogin(value: string): RpcLoginParts {
+  const separator = value.indexOf(":");
+  if (separator === -1) {
+    return { user: value, password: "" };
+  }
+  return {
+    user: value.slice(0, separator),
+    password: value.slice(separator + 1),
+  };
+}
+
+/**
+ * Joins the two fields back into the stored `user:password`. A password
+ * typed before its username is kept as `:password`, which both field
+ * errors flag, so deleting the username does not erase a typed password.
+ */
+export function joinRpcLogin(user: string, password: string): string {
+  if (user === "" && password === "") return "";
+  return `${user}:${password}`;
+}
+
+export function rpcUserError(user: string, password: string): string | null {
+  if (user === "" && password === "") return null;
+  if (user === "") return "Enter a username";
+  return RPC_USER_PATTERN.test(user)
+    ? null
+    : "Use letters, numbers, _ and - only";
+}
+
+export function rpcPasswordError(user: string, password: string): string | null {
+  if (user === "" && password === "") return null;
+  if (password === "") return "Enter a password";
+  return RPC_PASSWORD_PATTERN.test(password)
+    ? null
+    : "Use letters, numbers and _!@#$%^&*()- only";
+}
+
 export function safeParse<T>(
   schema: z.ZodType<T>,
   value: unknown,

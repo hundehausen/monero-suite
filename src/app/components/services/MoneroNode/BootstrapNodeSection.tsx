@@ -2,7 +2,12 @@
 
 import { SimpleGrid, TextInput, Title } from "@mantine/core";
 import { useMonerodState } from "@/hooks/services-context";
-import { rpcLoginError } from "@/lib/schemas";
+import {
+  joinRpcLogin,
+  rpcPasswordError,
+  rpcUserError,
+  splitRpcLogin,
+} from "@/lib/schemas";
 import ExplainingLabel from "../../ExplainingLabel";
 import SecretInput from "../../SecretInput";
 import AccordionItemComponent from "../AccordionItemComponent";
@@ -14,6 +19,10 @@ const BootstrapNodeSection = () => {
     bootstrapDaemonLogin,
     setBootstrapDaemonLogin,
   } = useMonerodState();
+
+  // The login is saved as one `user:password` secret; the form shows it as two fields.
+  const { user: bootstrapUser, password: bootstrapPassword } =
+    splitRpcLogin(bootstrapDaemonLogin);
 
   const bootstrapAddressError = (): string | null => {
     if (!bootstrapDaemonAddress) return null;
@@ -43,14 +52,33 @@ const BootstrapNodeSection = () => {
           error={bootstrapAddressError()}
         />
         {bootstrapDaemonAddress && (
-          <SecretInput
-            label="Bootstrap Daemon Login"
-            explanation="Credentials for accessing the bootstrap daemon if it requires authentication. Format: username:password. Stored in this browser only, not in the shareable URL."
-            value={bootstrapDaemonLogin}
-            onChange={setBootstrapDaemonLogin}
-            placeholder="username:password"
-            error={rpcLoginError(bootstrapDaemonLogin)}
+          <>
+          <TextInput
+            label={
+              <ExplainingLabel
+                label="Bootstrap Daemon User"
+                explanation="Username for accessing the bootstrap daemon if it requires authentication. Leave both fields empty if it does not."
+              />
+            }
+            value={bootstrapUser}
+            onChange={(event) =>
+              setBootstrapDaemonLogin(
+                joinRpcLogin(event.currentTarget.value, bootstrapPassword)
+              )
+            }
+            autoComplete="off"
+            error={rpcUserError(bootstrapUser, bootstrapPassword) ?? undefined}
           />
+          <SecretInput
+            label="Bootstrap Daemon Password"
+            explanation="Password for accessing the bootstrap daemon. Stored in this browser only, not in the shareable URL."
+            value={bootstrapPassword}
+            onChange={(password) =>
+              setBootstrapDaemonLogin(joinRpcLogin(bootstrapUser, password))
+            }
+            error={rpcPasswordError(bootstrapUser, bootstrapPassword)}
+          />
+          </>
         )}
       </SimpleGrid>
     </AccordionItemComponent>
