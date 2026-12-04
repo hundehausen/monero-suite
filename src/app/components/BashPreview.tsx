@@ -10,16 +10,19 @@ interface BashPreviewProps {
 const BashPreview = ({ bashCommands }: BashPreviewProps) => {
   return (
     <CodeHighlightTabs
-      code={[{
-        code: bashCommands,
-        language: "bash",
-        fileName: "bash",
-        icon: <SiGnubash />,
-      }]}
+      code={[
+        {
+          code: bashCommands,
+          language: "bash",
+          fileName: "bash",
+          icon: <SiGnubash />,
+        },
+      ]}
+      withLineNumbers
+      radius={0}
       styles={{
         root: {
           overflow: "auto",
-          borderRadius: "4px",
         },
       }}
     />

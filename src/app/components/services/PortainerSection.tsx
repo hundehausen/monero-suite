@@ -1,6 +1,6 @@
 "use client";
 
-import { Checkbox, Text } from "@mantine/core";
+import { Text } from "@mantine/core";
 import { useServicesContext, usePortainerState } from "@/hooks/services-context";
 import AccordionItemComponent from "./AccordionItemComponent";
 
@@ -16,15 +16,10 @@ const PortainerSection = () => {
       value="portainer"
       title="Portainer"
       checked={isPortainer}
+      onToggle={setIsPortainer}
+      toggleLabel="Portainer"
     >
       <Text size="sm">{services["portainer"].description}</Text>
-      <Checkbox
-        checked={isPortainer}
-        label="Portainer"
-        labelPosition="left"
-        size="lg"
-        onChange={(event) => setIsPortainer(event.currentTarget.checked)}
-      />
     </AccordionItemComponent>
   );
 };

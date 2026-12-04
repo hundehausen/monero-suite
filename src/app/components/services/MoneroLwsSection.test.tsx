@@ -65,17 +65,19 @@ describe("MoneroLwsSection", () => {
   it("renders nothing when the architecture filter drops the service", () => {
     // filterServicesByArchitecture removes monero-lws on arm64.
     expect(() => renderSection()).not.toThrow();
-    expect(screen.queryByText("Enable monero-lws")).toBeNull();
+    expect(
+      screen.queryByRole("switch", { name: "Enable monero-lws" })
+    ).toBeNull();
     expect(screen.queryByText("Light Wallet Server")).toBeNull();
   });
 
-  it("shows the checkbox and description when the service is available", () => {
+  it("shows the switch and description when the service is available", () => {
     services["monero-lws"] = { description: "Scan view keys on your own node." };
     renderSection();
 
     expect(screen.getByText("Scan view keys on your own node.")).toBeTruthy();
     expect(
-      screen.getByRole("checkbox", { name: "Enable monero-lws" })
+      screen.getByRole("switch", { name: "Enable monero-lws" })
     ).toBeTruthy();
   });
 });

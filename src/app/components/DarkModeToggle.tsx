@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useMantineColorScheme } from "@mantine/core";
+import { ActionIcon, useMantineColorScheme } from "@mantine/core";
 import { FiSun, FiMoon } from "react-icons/fi";
+import classes from "./DarkModeToggle.module.css";
 
 const DarkModeToggle = () => {
   const { colorScheme, setColorScheme } = useMantineColorScheme();
@@ -15,45 +16,20 @@ const DarkModeToggle = () => {
   };
 
   return (
-    <>
-      <style>{`
-        @keyframes spin-icon {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-      `}</style>
-      <button
-        onClick={handleToggle}
-        title="Toggle dark mode"
-        style={{
-          background: "none",
-          border: "none",
-          cursor: "pointer",
-          color: "inherit",
-          padding: 0,
-          display: "flex",
-          alignItems: "center",
-          height: 32,
-          width: 32,
-        }}
-      >
-        {colorScheme === "dark" ? (
-          <FiSun
-            size={32}
-            style={{
-              animation: spinning ? "spin-icon 0.4s ease forwards" : "none",
-            }}
-          />
-        ) : (
-          <FiMoon
-            size={32}
-            style={{
-              animation: spinning ? "spin-icon 0.4s ease forwards" : "none",
-            }}
-          />
-        )}
-      </button>
-    </>
+    <ActionIcon
+      variant="subtle"
+      color="gray"
+      size="lg"
+      onClick={handleToggle}
+      aria-label="Toggle dark mode"
+      title="Toggle dark mode"
+    >
+      {colorScheme === "dark" ? (
+        <FiSun size={20} className={spinning ? classes.spin : undefined} />
+      ) : (
+        <FiMoon size={20} className={spinning ? classes.spin : undefined} />
+      )}
+    </ActionIcon>
   );
 };
 

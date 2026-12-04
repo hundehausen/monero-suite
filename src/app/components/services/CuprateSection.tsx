@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  Anchor,
-  Text,
-  Badge,
-  Checkbox,
-} from "@mantine/core";
+import { Anchor, Text, Badge } from "@mantine/core";
 import { useServicesContext, useCuprateState } from "@/hooks/services-context";
 import AccordionItemComponent from "./AccordionItemComponent";
 
@@ -20,10 +15,14 @@ const CuprateSection = () => {
     <AccordionItemComponent
       value="cuprate-node"
       checked={isCuprateEnabled}
+      onToggle={setIsCuprateEnabled}
+      toggleLabel="Enable Cuprate Node"
       title={
         <>
           Cuprate Node
-          <Badge color="red" size="sm" ml={8}>Experimental</Badge>
+          <Badge color="red" size="sm" ml={8} tt="none">
+            Experimental
+          </Badge>
         </>
       }
     >
@@ -32,18 +31,13 @@ const CuprateSection = () => {
         Learn more about Cuprate.
       </Anchor>
 
-      <Checkbox
-        checked={isCuprateEnabled}
-        label="Enable Cuprate Node"
-        labelPosition="left"
-        onChange={(event) =>
-          setIsCuprateEnabled(event.currentTarget.checked)
-        }
-        size="lg"
-      />
-
-      <Text size="sm">The port mapping on the host is on port 18090, the internal port is 18089. This is to avoid overlapping port conflicts with monerod and monero-wallet-rpc.</Text>
-
+      {isCuprateEnabled && (
+        <Text size="sm">
+          The port mapping on the host is on port 18090, the internal port is
+          18089. This is to avoid overlapping port conflicts with monerod and
+          monero-wallet-rpc.
+        </Text>
+      )}
     </AccordionItemComponent>
   );
 };

@@ -85,13 +85,20 @@ describe("P2PoolSection", () => {
     networkModeState.networkMode = "local";
   });
 
-  it("lists P2Pool networks as radios so the control fits a narrow column", () => {
+  it("lists the P2Pool networks as radios once P2Pool is on", () => {
+    p2poolState.p2PoolMode = "mini";
     renderSection();
 
-    expect(screen.getByRole("radio", { name: "None" })).toBeTruthy();
     expect(screen.getByRole("radio", { name: /P2Pool nano/i })).toBeTruthy();
     expect(screen.getByRole("radio", { name: /P2Pool mini/i })).toBeTruthy();
     expect(screen.getByRole("radio", { name: /P2Pool full/i })).toBeTruthy();
+  });
+
+  it("hides the network choice while P2Pool is off", () => {
+    renderSection();
+
+    expect(screen.queryByRole("radio", { name: /P2Pool mini/i })).toBeNull();
+    expect(screen.getByText(/use the switch above/i)).toBeTruthy();
   });
 
   it("hides the public-stratum toggle on a local/NAT host", () => {

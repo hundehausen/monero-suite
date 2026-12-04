@@ -72,7 +72,7 @@ describe("WatchtowerSection", () => {
     watchtowerState.isWatchtower = false;
     renderSection();
 
-    expect(screen.getByRole("checkbox", { name: "Watchtower" })).toBeTruthy();
+    expect(screen.getByRole("switch", { name: "Watchtower" })).toBeTruthy();
     expect(screen.queryByText("Update frequency")).toBeNull();
     expect(screen.queryByText("Image cooldown")).toBeNull();
     expect(screen.queryByRole("radio", { name: "Hourly" })).toBeNull();

@@ -1,6 +1,6 @@
 "use client";
 
-import { ActionIcon, Box, Burger, Flex, Menu, Title, Text } from "@mantine/core";
+import { ActionIcon, Box, Burger, Flex, Group, Menu, Text, Title } from "@mantine/core";
 import Link from "next/link";
 import Image from "next/image";
 import { FaDocker, FaGithub } from "react-icons/fa";
@@ -11,13 +11,14 @@ import Seth from "../../../public/seth.png";
 import DarkModeToggle from "./DarkModeToggle";
 import ResetConfigButton from "./ResetConfigButton";
 import { useSectionFocus } from "./section-focus";
+import classes from "./Header.module.css";
 
 const Header = () => {
   const { formOpened, toggleForm } = useSectionFocus();
 
   return (
-    <Flex justify="space-between" align="center" w="100%" gap="sm" h="100%">
-      <Flex align="center" gap={{ base: 8, md: 16 }} miw={0}>
+    <Flex justify="space-between" align="center" w="100%" gap="md" h="100%">
+      <Flex align="center" gap={{ base: 8, md: 12 }} miw={0} wrap="nowrap">
         <Burger
           opened={formOpened}
           onClick={toggleForm}
@@ -29,47 +30,53 @@ const Header = () => {
         <Image
           src={Logo}
           alt="Monero Suite logo"
-          width={40}
-          height={40}
+          width={32}
+          height={32}
           fetchPriority="high"
           loading="eager"
           placeholder="blur"
         />
-        <Title order={1} fz={{ base: 18, md: 28 }} lh={1} lineClamp={1}>
+        <Title order={1} fz={{ base: 18, md: 22 }} lh={1} lineClamp={1}>
           Monero Suite
         </Title>
+        <Text
+          size="sm"
+          c="dimmed"
+          lineClamp={1}
+          visibleFrom="xl"
+          className={classes.tagline}
+        >
+          Configure and deploy Monero services on your machine using Docker.
+        </Text>
       </Flex>
-      <Text lineClamp={1} display={{ base: "none", md: "initial" }}>
-        Configure and deploy Monero services on your machine using Docker.
-      </Text>
-      <Flex align="center" gap={{ base: 8, md: 16 }} wrap="nowrap">
-        <Flex align="center" gap={16} visibleFrom="md">
+      <Flex align="center" gap={{ base: 8, md: 12 }} wrap="nowrap">
+        <Group gap={12} visibleFrom="md" wrap="nowrap" className={classes.links}>
           <Link
             href="https://x.com/hundehausen/"
             title="hundehausen's profile on x.com"
             target="_blank"
-            style={{ color: "inherit", textDecoration: "none", height: 32 }}
+            className={classes.link}
           >
             <Image
               src={Hundehausen}
               alt="hundehausen's profile on x.com"
-              style={{ borderRadius: "50%" }}
-              width={32}
-              height={32}
+              className={classes.avatar}
+              width={26}
+              height={26}
             />
           </Link>
           <Link
             href="https://sethforprivacy.com/guides/run-a-p2pool-node/"
             target="_blank"
             title="Monero related guides from sethforprivacy.com"
-            style={{ color: "inherit", textDecoration: "none", height: 32 }}
+            className={classes.link}
           >
             <Image
               src={Seth}
               alt="Monero related guides from sethforprivacy.com"
-              style={{ borderRadius: "50%" }}
-              width={32}
-              height={32}
+              className={classes.avatar}
+              width={26}
+              height={26}
             />
           </Link>
           <Link
@@ -77,23 +84,21 @@ const Header = () => {
             target="_blank"
             rel="noopener noreferrer"
             title="Source code on GitHub"
-            style={{
-              color: "inherit",
-              textDecoration: "none",
-              height: 32,
-            }}
+            className={classes.link}
+            aria-label="Source code on GitHub"
           >
-            <FaGithub size={32} />
+            <FaGithub size={22} />
           </Link>
           <Link
             href="https://docs.docker.com/get-started/docker_cheatsheet.pdf"
             title="Cheatsheet with all important commands for the docker cli"
             target="_blank"
-            style={{ color: "inherit", textDecoration: "none", height: 32 }}
+            className={classes.link}
+            aria-label="Docker CLI cheat sheet"
           >
-            <FaDocker size={32} />
+            <FaDocker size={22} />
           </Link>
-        </Flex>
+        </Group>
         <Box hiddenFrom="md">
           <Menu shadow="md" width={220} position="bottom-end">
             <Menu.Target>

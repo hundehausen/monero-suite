@@ -1,0 +1,10 @@
+/* Secondary text carries the explanations, so it has to stay readable.
+   Mantine ships dark-2 (#828282) on a #242424 body in dark mode, about 4:1,
+   and gray-6 on white in light mode, about 3.3:1. */
+:root[data-mantine-color-scheme="dark"] {
+  --mantine-color-dimmed: var(--mantine-color-gray-4);
+}
+
+:root[data-mantine-color-scheme="light"] {
+  --mantine-color-dimmed: var(--mantine-color-gray-7);
+}

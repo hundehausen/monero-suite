@@ -102,17 +102,11 @@ const TraefikSection = () => {
       value="traefik"
       title="Traefik Reverse Proxy"
       checked={isTraefik}
+      onToggle={setIsTraefik}
+      toggleLabel="Traefik"
     >
       <Text size="sm">{services["traefik"].description}</Text>
       <Stack gap="md">
-        <Checkbox
-          checked={isTraefik}
-          label="Traefik"
-          labelPosition="left"
-          size="lg"
-          onChange={(event) => setIsTraefik(event.currentTarget.checked)}
-        />
-
         {isTraefik && (
           <>
             <Alert variant="light" color="blue" title="DNS Setup Required">

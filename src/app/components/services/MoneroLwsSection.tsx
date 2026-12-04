@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  Anchor,
-  Text,
-  Checkbox,
-  Code,
-  Stack,
-} from "@mantine/core";
+import { Anchor, Text, Code, Stack } from "@mantine/core";
 import { useServicesContext, useMoneroLwsState } from "@/hooks/services-context";
 import AccordionItemComponent from "./AccordionItemComponent";
 
@@ -27,6 +21,8 @@ const MoneroLwsSection = () => {
     <AccordionItemComponent
       value="monero-lws"
       checked={isMoneroLws}
+      onToggle={setIsMoneroLws}
+      toggleLabel="Enable monero-lws"
       title="Light Wallet Server"
     >
       <Text size="sm">{service.description}</Text>
@@ -34,28 +30,22 @@ const MoneroLwsSection = () => {
         Learn more about monero-lws.
       </Anchor>
 
-      <Checkbox
-        checked={isMoneroLws}
-        label="Enable monero-lws"
-        labelPosition="left"
-        onChange={(event) =>
-          setIsMoneroLws(event.currentTarget.checked)
-        }
-        size="lg"
-      />
-
-      <Text size="sm">
-        Light wallets connect on port 8443. New accounts must be approved on the
-        admin API on port 8081:
-      </Text>
-      <Stack gap={4}>
-        <Code block>
-          docker compose exec monero-lws monero-lws-admin list_requests
-        </Code>
-        <Code block>
-          docker compose exec monero-lws monero-lws-admin accept_requests create ADDRESS
-        </Code>
-      </Stack>
+      {isMoneroLws && (
+        <>
+          <Text size="sm">
+            Light wallets connect on port 8443. New accounts must be approved on
+            the admin API on port 8081:
+          </Text>
+          <Stack gap={4}>
+            <Code block>
+              docker compose exec monero-lws monero-lws-admin list_requests
+            </Code>
+            <Code block>
+              docker compose exec monero-lws monero-lws-admin accept_requests create ADDRESS
+            </Code>
+          </Stack>
+        </>
+      )}
     </AccordionItemComponent>
   );
 };

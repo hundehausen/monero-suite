@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert, Checkbox, Stack, Text, TextInput } from "@mantine/core";
+import { Alert, Stack, Text, TextInput } from "@mantine/core";
 import { useServicesContext, useMoneroWalletRpcState } from "@/hooks/services-context";
 import { DEFAULT_WALLET_RPC_PASSWORD } from "@/lib/constants";
 import { envCredentialError } from "@/lib/schemas";
@@ -24,17 +24,10 @@ const MoneroWalletRpcSection = () => {
       value="monero-wallet-rpc"
       title="Monero Wallet RPC"
       checked={isMoneroWalletRpc}
+      onToggle={setIsMoneroWalletRpc}
+      toggleLabel="Monero Wallet RPC"
     >
       <Text size="sm">{services["monero-wallet-rpc"].description}</Text>
-      <Checkbox
-        checked={isMoneroWalletRpc}
-        label="Monero Wallet RPC"
-        labelPosition="left"
-        size="lg"
-        onChange={(event) =>
-          setIsMoneroWalletRpc(event.currentTarget.checked)
-        }
-      />
       {isMoneroWalletRpc && (
         <Stack gap="md" mt="md" pb="xs">
           <TextInput

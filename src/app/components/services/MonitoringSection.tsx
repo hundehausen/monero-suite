@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert, Checkbox, Stack, Text, TextInput } from "@mantine/core";
+import { Alert, Stack, Text, TextInput } from "@mantine/core";
 import { useServicesContext, useMonitoringState } from "@/hooks/services-context";
 import { DEFAULT_GRAFANA_ADMIN_PASSWORD } from "@/lib/constants";
 import { envCredentialError } from "@/lib/schemas";
@@ -24,15 +24,10 @@ const MonitoringSection = () => {
       value="monitoring"
       title="Monitoring"
       checked={isMonitoring}
+      onToggle={setIsMonitoring}
+      toggleLabel="Enable Monitoring"
     >
       <Text size="sm">{services["monitoring"].description}</Text>
-      <Checkbox
-        checked={isMonitoring}
-        label="Enable Monitoring"
-        labelPosition="left"
-        size="lg"
-        onChange={(event) => setIsMonitoring(event.currentTarget.checked)}
-      />
       {isMonitoring === true && (
         <Stack gap="md" mt="md" pb="xs">
           <TextInput

@@ -70,12 +70,12 @@ describe("MonitoringSection", () => {
     cleanup();
   });
 
-  it("shows the enable checkbox and does not claim amd64-only", () => {
+  it("shows the enable switch and does not claim amd64-only", () => {
     monitoringState.isMonitoring = false;
     renderSection();
 
     expect(
-      screen.getByRole("checkbox", { name: "Enable Monitoring" })
+      screen.getByRole("switch", { name: "Enable Monitoring" })
     ).toBeTruthy();
     expect(screen.queryByText(/only available on/i)).toBeNull();
     expect(document.querySelector('input[type="password"]')).toBeNull();

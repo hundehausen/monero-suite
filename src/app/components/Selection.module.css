@@ -1,0 +1,31 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-md);
+}
+
+.groupHeading {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-sm);
+  /* Reach into the pane's top padding so nothing scrolls through above it. */
+  margin: calc(-1 * var(--mantine-spacing-sm)) 0 0;
+  padding: calc(var(--mantine-spacing-sm) + 2px) var(--mantine-spacing-xs)
+    var(--mantine-spacing-xs);
+  background-color: var(--mantine-color-body);
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.groupCount {
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}

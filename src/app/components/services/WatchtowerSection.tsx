@@ -1,6 +1,6 @@
 "use client";
 
-import { Checkbox, SegmentedControl, Text } from "@mantine/core";
+import { SegmentedControl, Text } from "@mantine/core";
 import {
   watchtowerUpdateFrequencies,
   watchtowerCooldownDelays,
@@ -42,15 +42,10 @@ const WatchtowerSection = () => {
       value="watchtower"
       title="Watchtower"
       checked={isWatchtower}
+      onToggle={setIsWatchtower}
+      toggleLabel="Watchtower"
     >
       <Text size="sm">{services["watchtower"].description}</Text>
-      <Checkbox
-        checked={isWatchtower}
-        label="Watchtower"
-        labelPosition="left"
-        size="lg"
-        onChange={(event) => setIsWatchtower(event.currentTarget.checked)}
-      />
       {isWatchtower && (
         <>
           <Text size="md">Update frequency</Text>
@@ -61,15 +56,11 @@ const WatchtowerSection = () => {
           <SegmentedControl
             value={watchtowerUpdateFrequency}
             fullWidth
+            size="md"
             onChange={(value) => {
               if (isWatchtowerUpdateFrequency(value)) {
                 setWatchtowerUpdateFrequency(value);
               }
-            }}
-            styles={{
-              label: {
-                fontSize: "16px",
-              },
             }}
             data={[
               { label: "Hourly", value: watchtowerUpdateFrequencies.hourly },
@@ -85,15 +76,11 @@ const WatchtowerSection = () => {
           <SegmentedControl
             value={watchtowerCooldownDelay}
             fullWidth
+            size="md"
             onChange={(value) => {
               if (isWatchtowerCooldownDelay(value)) {
                 setWatchtowerCooldownDelay(value);
               }
-            }}
-            styles={{
-              label: {
-                fontSize: "14px",
-              },
             }}
             data={[
               { label: "None", value: watchtowerCooldownDelays.none },

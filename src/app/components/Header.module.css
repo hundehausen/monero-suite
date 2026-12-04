@@ -1,0 +1,24 @@
+.tagline {
+  border-inline-start: 1px solid var(--mantine-color-default-border);
+  padding-inline-start: var(--mantine-spacing-sm);
+}
+
+.links {
+  color: var(--mantine-color-dimmed);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+  transition: color 120ms ease;
+
+  &:hover {
+    color: var(--mantine-color-text);
+  }
+}
+
+.avatar {
+  border-radius: 50%;
+}

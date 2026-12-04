@@ -4,6 +4,7 @@ import "@mantine/notifications/styles.css";
 import "@mantine/spotlight/styles.css";
 import "@mantine/code-highlight/styles.css";
 import "./hljs-adaptive.css";
+import "./globals.css";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 
 import { ColorSchemeScript, mantineHtmlProps } from "@mantine/core";

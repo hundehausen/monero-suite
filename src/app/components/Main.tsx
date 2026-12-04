@@ -1,23 +1,12 @@
 "use client";
 
-import ComposePreview from "./ComposePreview";
-import Selection from "./Selection";
-import {
-  Box,
-  Card,
-  Drawer,
-  ScrollArea,
-  Splitter,
-  Tabs,
-} from "@mantine/core";
+import { Box, Drawer, ScrollArea, Splitter } from "@mantine/core";
 import { useHotkeys } from "@mantine/hooks";
-import BashPreview from "./BashPreview";
-import EnvPreview from "./EnvPreview";
-import { FaDocker, FaLinux } from "react-icons/fa";
-import { SiDotenv, SiGnubash } from "react-icons/si";
+import Preview from "./Preview";
+import Selection from "./Selection";
 import { useServicesContext, useHasDefaultDomain } from "@/hooks/services-context";
 import { networkModes } from "@/hooks/use-services";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 import { useSectionFocus } from "./section-focus";
 import {
   generateDockerComposeFile,
@@ -33,7 +22,6 @@ import {
 } from "@/lib/script-generator";
 import { stringify } from "yaml";
 import { useInstallScript } from "@/hooks/use-install-script";
-import InstallScriptPanel from "./InstallScriptPanel";
 import { getMonerodP2pPortCollisions, getMonerodZmqPortCollisions } from "@/lib/service-generators/monerod";
 import { isValidP2PoolPayoutAddress } from "@/lib/schemas";
 import { getDefaultSecretWarnings } from "@/lib/default-secrets";
@@ -45,19 +33,6 @@ import AdvancedConfigModal, {
 
 const SPLITTER_HEIGHT =
   "calc(100dvh - var(--app-shell-header-offset, 56px) - 2 * var(--app-shell-padding, 0px))";
-
-function TabLabel({ full, short }: { full: string; short: string }) {
-  return (
-    <>
-      <Box component="span" visibleFrom="sm">
-        {full}
-      </Box>
-      <Box component="span" hiddenFrom="sm">
-        {short}
-      </Box>
-    </>
-  );
-}
 
 const splitterChrome: {
   h: string;
@@ -142,7 +117,6 @@ export default function Main() {
     useSectionFocus();
   const mdUp = useMdUp();
   const lgUp = useLgUp();
-  const [activeTab, setActiveTab] = useState<string | null>("docker-compose");
   const shellKind = desktopShellKind({ advancedOpened, lgUp });
 
   useEffect(() => {
@@ -235,7 +209,6 @@ export default function Main() {
     () => generateBashPreview(checkedServices, upgradeSystemPackages),
     [checkedServices, upgradeSystemPackages]
   );
-  const hasBashCommands = bashCommands.length > 0;
   const installHints = useMemo(
     () => installScriptHintsFromConfig(config),
     [config]
@@ -286,77 +259,31 @@ export default function Main() {
     handleScriptGeneration,
   } = useInstallScript({ config });
 
-  const effectiveTab =
-    (!envString && activeTab === "env") ||
-    (!hasBashCommands && activeTab === "bash-script")
-      ? "docker-compose"
-      : activeTab;
+  const install = {
+    fullScript,
+    installPhases,
+    scriptSummary,
+    hasDefaultDomain,
+    hasP2PoolInvalidAddress,
+    hasMonerodPortCollision,
+    defaultSecretWarnings,
+    installationCommand,
+    verboseInstallationCommand,
+    currentConfigIsUploaded,
+    isUploading,
+    onGenerate: handleScriptGeneration,
+  };
 
   const previewCard = (fill: boolean) => (
-    <Card
-      withBorder
-      padding={0}
-      radius="md"
-      h={fill ? "100%" : undefined}
-      style={fill ? { overflow: "auto" } : undefined}
-    >
-      <Tabs value={effectiveTab} onChange={setActiveTab}>
-        <Tabs.List style={{ flexWrap: "nowrap", overflowX: "auto" }}>
-          <Tabs.Tab value="docker-compose" leftSection={<FaDocker />}>
-            <TabLabel full="Docker Compose" short="Compose" />
-          </Tabs.Tab>
-          {hasBashCommands && (
-            <Tabs.Tab value="bash-script" leftSection={<SiGnubash />}>
-              <TabLabel full="Bash Commands" short="Bash" />
-            </Tabs.Tab>
-          )}
-          {envString && (
-            <Tabs.Tab value="env" leftSection={<SiDotenv />}>
-              <TabLabel full="Environment Variables" short="Env" />
-            </Tabs.Tab>
-          )}
-          <Tabs.Tab value="install-script" leftSection={<FaLinux />}>
-            <TabLabel
-              full="Install Script (optional)"
-              short="Install"
-            />
-          </Tabs.Tab>
-        </Tabs.List>
-
-        <Tabs.Panel value="install-script" p="md">
-          <InstallScriptPanel
-            fullScript={fullScript}
-            installPhases={installPhases}
-            scriptSummary={scriptSummary}
-            hasDefaultDomain={hasDefaultDomain}
-            hasP2PoolInvalidAddress={hasP2PoolInvalidAddress}
-            hasMonerodPortCollision={hasMonerodPortCollision}
-            defaultSecretWarnings={defaultSecretWarnings}
-            installationCommand={installationCommand}
-            verboseInstallationCommand={verboseInstallationCommand}
-            currentConfigIsUploaded={currentConfigIsUploaded}
-            isUploading={isUploading}
-            onGenerate={handleScriptGeneration}
-          />
-        </Tabs.Panel>
-
-        <Tabs.Panel value="docker-compose" p="md">
-          <ComposePreview dockerCompose={dockerCompose} />
-        </Tabs.Panel>
-
-        {hasBashCommands && (
-          <Tabs.Panel value="bash-script" p="md">
-            <BashPreview bashCommands={bashCommands} />
-          </Tabs.Panel>
-        )}
-
-        {envString && (
-          <Tabs.Panel value="env" p="md">
-            <EnvPreview env={envString} hasDefaultDomain={hasDefaultDomain} />
-          </Tabs.Panel>
-        )}
-      </Tabs>
-    </Card>
+    <Preview
+      dockerCompose={dockerCompose}
+      bashCommands={bashCommands}
+      envString={envString}
+      hasDefaultDomain={hasDefaultDomain}
+      install={install}
+      fill={fill}
+      compact={shellKind === "advanced-3"}
+    />
   );
 
   return (

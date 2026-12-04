@@ -20,10 +20,14 @@ const FcmpStressnetSection = () => {
     <AccordionItemComponent
       value="fcmp-stressnet-node"
       checked={isFcmpStressnet}
+      onToggle={setIsFcmpStressnet}
+      toggleLabel="Enable FCMP++ Stressnet Node"
       title={
         <>
           FCMP++ Stressnet Node
-          <Badge color="red" size="sm" ml={8}>Experimental</Badge>
+          <Badge color="red" size="sm" ml={8} tt="none">
+            Experimental
+          </Badge>
         </>
       }
     >
@@ -31,14 +35,6 @@ const FcmpStressnetSection = () => {
       <Anchor href="https://github.com/hundehausen/monero-fcmp-docker" target="_blank">
         Learn more about the FCMP++ stressnet image.
       </Anchor>
-
-      <Checkbox
-        checked={isFcmpStressnet}
-        label="Enable FCMP++ Stressnet Node"
-        labelPosition="left"
-        size="lg"
-        onChange={(event) => setIsFcmpStressnet(event.currentTarget.checked)}
-      />
 
       {isFcmpStressnet && (
         <>

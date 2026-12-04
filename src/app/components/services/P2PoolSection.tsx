@@ -1,9 +1,9 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { MiningMode, P2PoolMode, networkModes, p2poolModes } from "@/hooks/use-services";
 import {
   Alert,
-  Box,
   Checkbox,
   Input,
   Radio,
@@ -24,6 +24,13 @@ const isP2PoolMode = (value: string): value is P2PoolMode =>
   value === p2poolModes.mini ||
   value === p2poolModes.full;
 
+const MODE_LABELS: Record<P2PoolMode, string> = {
+  none: "",
+  nano: "Nano",
+  mini: "Mini",
+  full: "Full",
+};
+
 const P2PoolSection = () => {
   const { services } = useServicesContext();
   const {
@@ -41,6 +48,13 @@ const P2PoolSection = () => {
   const { networkMode } = useNetworkModeState();
   const isExposed = networkMode === networkModes.exposed;
 
+  // The row switch turns P2Pool on and off; remember which network was in use
+  // so switching back on does not silently change it.
+  const lastMode = useRef<P2PoolMode>(p2poolModes.mini);
+  useEffect(() => {
+    if (p2PoolMode !== p2poolModes.none) lastMode.current = p2PoolMode;
+  }, [p2PoolMode]);
+
   const p2poolPayoutAddressError = () => {
     if (p2PoolPayoutAddress.length === 0) return null;
     if (p2PoolPayoutAddress.length !== 95)
@@ -56,49 +70,53 @@ const P2PoolSection = () => {
     <AccordionItemComponent
       value="p2pool"
       title="P2Pool"
-      checked={p2PoolMode !== "none"}
+      checked={p2PoolMode !== p2poolModes.none}
+      onToggle={(on) =>
+        setP2PoolMode(on ? lastMode.current : p2poolModes.none)
+      }
+      toggleLabel="Enable P2Pool"
+      stateLabel={MODE_LABELS[p2PoolMode]}
     >
       <Text size="sm">{services["p2pool"].description}</Text>
-      <Radio.Group
-        value={p2PoolMode}
-        onChange={(value) => {
-          if (isP2PoolMode(value)) setP2PoolMode(value);
-        }}
-        label="P2Pool network"
-      >
-        <Stack gap="xs" mt="xs">
-          <Radio value={p2poolModes.none} label="None" />
-          <Radio
-            value={p2poolModes.nano}
-            label={
-              <ExplainingLabel
-                label="P2Pool nano"
-                explanation="Smallest P2Pool network — best for low-power devices and very low hashrate miners."
-              />
-            }
-          />
-          <Radio
-            value={p2poolModes.mini}
-            label={
-              <ExplainingLabel
-                label="P2Pool mini"
-                explanation="Smaller pool with lower variance — a good starting point for most home miners."
-              />
-            }
-          />
-          <Radio
-            value={p2poolModes.full}
-            label={
-              <ExplainingLabel
-                label="P2Pool full"
-                explanation="Main P2Pool network — best suited for miners with higher hashrate."
-              />
-            }
-          />
-        </Stack>
-      </Radio.Group>
-      {p2PoolMode !== "none" && (
+      {p2PoolMode !== p2poolModes.none && (
         <>
+          <Radio.Group
+            value={p2PoolMode}
+            onChange={(value) => {
+              if (isP2PoolMode(value)) setP2PoolMode(value);
+            }}
+            label="P2Pool network"
+          >
+            <Stack gap="xs" mt="xs">
+              <Radio
+                value={p2poolModes.nano}
+                label={
+                  <ExplainingLabel
+                    label="P2Pool nano"
+                    explanation="Smallest P2Pool network — best for low-power devices and very low hashrate miners."
+                  />
+                }
+              />
+              <Radio
+                value={p2poolModes.mini}
+                label={
+                  <ExplainingLabel
+                    label="P2Pool mini"
+                    explanation="Smaller pool with lower variance — a good starting point for most home miners."
+                  />
+                }
+              />
+              <Radio
+                value={p2poolModes.full}
+                label={
+                  <ExplainingLabel
+                    label="P2Pool full"
+                    explanation="Main P2Pool network — best suited for miners with higher hashrate."
+                  />
+                }
+              />
+            </Stack>
+          </Radio.Group>
           {p2PoolPayoutAddress.length === 0 && (
             <Alert variant="light" color="yellow" title="Payout Address Required">
               P2Pool requires a primary Monero address to receive mining payouts. Please enter your address below.
@@ -122,7 +140,6 @@ const P2PoolSection = () => {
           </Input.Wrapper>
           {isExposed && (
             <Checkbox
-              mt="md"
               checked={isP2PoolStratumPublic}
               label={
                 <ExplainingLabel
@@ -133,15 +150,13 @@ const P2PoolSection = () => {
               onChange={(event) => setIsP2PoolStratumPublic(event.currentTarget.checked)}
             />
           )}
-          <Text>CPU Mining</Text>
+          <Text size="sm" fw={500}>
+            CPU Mining
+          </Text>
           <SegmentedControl
             value={miningMode}
             onChange={(value) => setMiningMode(value as MiningMode)}
-            styles={{
-              label: {
-                fontSize: "16px",
-              },
-            }}
+            size="md"
             data={[
               {
                 label: "None",
@@ -171,7 +186,8 @@ const P2PoolSection = () => {
             ]}
           />
           {miningMode === "p2pool" && (
-            <Box mx="auto" p={16}>
+            <Stack gap={4}>
+              <Text size="sm">Threads</Text>
               <Slider
                 value={p2PoolMiningThreads}
                 onChange={setP2PoolMiningThreads}
@@ -183,16 +199,8 @@ const P2PoolSection = () => {
                 }
                 thumbLabel="always"
                 step={1}
-                styles={{
-                  root: {
-                    width: "300px",
-                  },
-                }}
               />
-              <Text size="sm">{`${p2PoolMiningThreads} ${
-                p2PoolMiningThreads > 1 ? `Threads` : `Thread`
-              }`}</Text>
-            </Box>
+            </Stack>
           )}
         </>
       )}

@@ -8,7 +8,7 @@ import {
   type SpotlightActionGroupData,
 } from "@mantine/spotlight";
 import { TbSearch } from "react-icons/tb";
-import { SECTIONS } from "./services/sections";
+import { SECTION_GROUPS, sectionsInGroup } from "./services/sections";
 import { useSectionFocus } from "./section-focus";
 
 const subscribe = () => () => {};
@@ -23,18 +23,18 @@ const JumpToSection = () => {
 
   const actions = useMemo((): SpotlightActionGroupData[] => {
     return [
-      {
-        group: "Sections",
-        actions: SECTIONS.map((section) => ({
+      ...SECTION_GROUPS.map((group) => ({
+        group: group.label,
+        actions: sectionsInGroup(group.id).map((section) => ({
           id: section.value,
           label: section.label,
           description: section.description,
           keywords: "keywords" in section ? [...section.keywords] : undefined,
           onClick: () => focusSection(section.value),
         })),
-      },
+      })),
       {
-        group: "Monero node",
+        group: "Advanced",
         actions: [
           {
             id: "advanced-config",
@@ -55,9 +55,10 @@ const JumpToSection = () => {
     <>
       <Button
         variant="default"
+        size="sm"
         fullWidth
         justify="space-between"
-        leftSection={<TbSearch size={16} />}
+        leftSection={<TbSearch size={14} />}
         rightSection={
           <Box visibleFrom="xs">
             <Group gap={4} wrap="nowrap">
@@ -67,7 +68,6 @@ const JumpToSection = () => {
           </Box>
         }
         onClick={spotlight.open}
-        mb="md"
         aria-keyshortcuts={isMac ? "Meta+K" : "Control+K"}
       >
         Jump to section

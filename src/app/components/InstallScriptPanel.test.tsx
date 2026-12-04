@@ -118,19 +118,19 @@ describe("InstallScriptPanel phases", () => {
     expect(screen.getByRole("button", { name: "Expand all" })).toBeTruthy();
   });
 
-  it("places system packages and verbose options before Generate", () => {
+  it("puts the generate action above the install options", () => {
     renderPanel();
 
+    const generateButton = screen.getByRole("button", {
+      name: "Generate Install Command",
+    });
     const systemPackages = screen.getByText("System packages");
     const verboseToggle = screen.getByRole("switch", {
       name: "Verbose command (apt and Docker-install output)",
     });
-    const generateButton = screen.getByRole("button", {
-      name: "Generate Install Command",
-    });
 
     expect(
-      systemPackages.compareDocumentPosition(verboseToggle) &
+      generateButton.compareDocumentPosition(systemPackages) &
         Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
     expect(
@@ -141,6 +141,30 @@ describe("InstallScriptPanel phases", () => {
 
     fireEvent.click(verboseToggle);
     expect(verboseToggle).toHaveProperty("checked", true);
+  });
+
+  it("explains what blocks the installer before the action", () => {
+    renderPanel({ hasDefaultDomain: true });
+
+    const alert = screen.getByText("Fix this first");
+    const generateButton = screen.getByRole("button", {
+      name: "Generate Install Command",
+    });
+    expect(
+      alert.compareDocumentPosition(generateButton) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(generateButton).toHaveProperty("disabled", true);
+  });
+
+  it("keeps the step summary collapsed until it is opened", async () => {
+    renderPanel();
+
+    fireEvent.click(screen.getByText("What this script does"));
+
+    expect(
+      await screen.findByText("Detect OS and package manager")
+    ).toBeTruthy();
   });
 
   it("still downloads the complete script", () => {

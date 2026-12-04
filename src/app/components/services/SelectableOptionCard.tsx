@@ -1,4 +1,5 @@
 import { Badge, Group, Radio, Stack, Text } from "@mantine/core";
+import classes from "./SelectableOptionCard.module.css";
 
 interface SelectableOptionCardProps {
   value: string;
@@ -20,28 +21,21 @@ const SelectableOptionCard = ({
     checked={selected}
     withBorder
     radius="md"
-    p="md"
-    styles={{
-      card: {
-        borderColor: selected
-          ? "var(--mantine-primary-color-filled)"
-          : undefined,
-        backgroundColor: selected
-          ? "var(--mantine-primary-color-light)"
-          : undefined,
-        transition: "border-color 120ms ease, background-color 120ms ease",
-      },
-    }}
+    p="sm"
+    className={classes.card}
   >
     <Group wrap="nowrap" align="flex-start">
       <Radio.Indicator />
-      <Stack gap={4} style={{ flex: 1, minWidth: 0 }}>
+      <Stack gap={2} style={{ flex: 1, minWidth: 0 }}>
         <Group gap="xs" align="center">
-          <Text fw={600}>{title}</Text>
+          <Text fw={600} size="sm">
+            {title}
+          </Text>
           {badge && (
             <Badge
-              size="xs"
+              size="sm"
               variant="light"
+              tt="none"
               color={badge === "Recommended" ? "monero-orange" : "gray"}
             >
               {badge}

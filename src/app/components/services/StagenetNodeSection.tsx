@@ -7,6 +7,7 @@ import {
   Text,
   TextInput,
 } from "@mantine/core";
+
 import { useServicesContext, useStagenetState } from "@/hooks/services-context";
 import AccordionItemComponent from "./AccordionItemComponent";
 
@@ -35,15 +36,10 @@ const StagenetNodeSection = () => {
       value="stagenet-node"
       title="Monero Stagenet Node"
       checked={isStagenetNode}
+      onToggle={setIsStagenetNode}
+      toggleLabel="Enable Stagenet Node"
     >
       <Text size="sm">{services["monerod-stagenet"].description}</Text>
-      <Checkbox
-        checked={isStagenetNode}
-        label="Enable Stagenet Node"
-        labelPosition="left"
-        size="lg"
-        onChange={(event) => setIsStagenetNode(event.currentTarget.checked)}
-      />
       {isStagenetNode && (
         <>
           <Switch

@@ -40,7 +40,7 @@ test.describe("monitoring architecture", () => {
     page,
   }) => {
     await page.goto("/?architecture=linux%2Farm64");
-    await expect(page.getByRole("radio", { name: "Linux ARM64" })).toBeChecked();
+    await expect(page.getByRole("radio", { name: /ARM64/ })).toBeChecked();
 
     await openAccordion(page, "Monitoring");
     await expect(page.getByText(/only available on/i)).toHaveCount(0);
@@ -60,7 +60,7 @@ test.describe("monitoring architecture", () => {
     await page.goto(
       "/?architecture=linux%2Farm64&isMonitoring=true&p2PoolMode=none&miningMode=none",
     );
-    await expect(page.getByRole("radio", { name: "Linux ARM64" })).toBeChecked();
+    await expect(page.getByRole("radio", { name: /ARM64/ })).toBeChecked();
 
     const yaml = await composeYaml(page);
     expect(yaml).toContain("grafana/grafana:latest");
@@ -75,14 +75,14 @@ test.describe("monitoring architecture", () => {
     await page.goto(
       "/?architecture=linux%2Famd64&isMonitoring=true&p2PoolMode=full&miningMode=xmrig",
     );
-    await expect(page.getByRole("radio", { name: "Linux AMD64" })).toBeChecked();
+    await expect(page.getByRole("radio", { name: /Intel \/ AMD/ })).toBeChecked();
 
     let yaml = await composeYaml(page);
     expect(yaml).toContain("grafana/grafana:latest");
     expect(yaml).toContain("metal3d/xmrig");
 
-    await page.getByText("Linux ARM64", { exact: true }).click();
-    await expect(page.getByRole("radio", { name: "Linux ARM64" })).toBeChecked();
+    await page.getByRole("radio", { name: /ARM64/ }).click();
+    await expect(page.getByRole("radio", { name: /ARM64/ })).toBeChecked();
 
     yaml = await composeYaml(page);
     expect(yaml).toContain("grafana/grafana:latest");
@@ -92,7 +92,7 @@ test.describe("monitoring architecture", () => {
 
   test("AMD64 still offers monitoring and XMRig", async ({ page }) => {
     await page.goto("/?architecture=linux%2Famd64&p2PoolMode=full");
-    await expect(page.getByRole("radio", { name: "Linux AMD64" })).toBeChecked();
+    await expect(page.getByRole("radio", { name: /Intel \/ AMD/ })).toBeChecked();
 
     await openAccordion(page, "Monitoring");
     await expect(page.getByLabel("Enable Monitoring")).toBeVisible();
@@ -103,7 +103,7 @@ test.describe("monitoring architecture", () => {
 
   test("ARM64 still disables XMRig", async ({ page }) => {
     await page.goto("/?architecture=linux%2Farm64&p2PoolMode=full");
-    await expect(page.getByRole("radio", { name: "Linux ARM64" })).toBeChecked();
+    await expect(page.getByRole("radio", { name: /ARM64/ })).toBeChecked();
 
     await openAccordion(page, "P2Pool");
     await expect(page.getByRole("radio", { name: /XMRig/i })).toBeDisabled();
@@ -113,7 +113,7 @@ test.describe("monitoring architecture", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/?architecture=linux%2Farm64");
     await openServicesDrawer(page);
-    await expect(page.getByRole("radio", { name: "Linux ARM64" })).toBeChecked();
+    await expect(page.getByRole("radio", { name: /ARM64/ })).toBeChecked();
 
     await openAccordion(page, "Monitoring");
     await expect(page.getByLabel("Enable Monitoring")).toBeVisible();

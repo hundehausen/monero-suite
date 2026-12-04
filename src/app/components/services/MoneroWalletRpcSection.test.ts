@@ -73,7 +73,7 @@ describe("MoneroWalletRpcSection", () => {
     renderSection();
 
     expect(
-      screen.getByRole("checkbox", { name: "Monero Wallet RPC" })
+      screen.getByRole("switch", { name: "Monero Wallet RPC" })
     ).toBeTruthy();
     expect(document.querySelector('input[type="password"]')).toBeNull();
   });

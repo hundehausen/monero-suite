@@ -73,37 +73,138 @@ export default function InstallScriptPanel({
     URL.revokeObjectURL(url);
   };
 
-  const blockReason = hasDefaultDomain
-    ? "Replace all example.com domains in the Traefik section first"
-    : hasP2PoolInvalidAddress
-      ? "Enter a valid Monero payout address in the P2Pool section first"
-      : hasMonerodPortCollision
-        ? "Change the P2P or ZMQ publisher bind port in the Monero Node section — it collides with a port monerod binds inside the container"
-        : "";
+  const blockers = [
+    hasDefaultDomain &&
+      "Replace all example.com domains in the Traefik section first.",
+    hasP2PoolInvalidAddress &&
+      "P2Pool requires a valid primary Monero address (95 characters, starting with 4) in the P2Pool section.",
+    hasMonerodPortCollision &&
+      "The P2P or ZMQ publisher bind port collides with a port monerod binds inside the container (RPC, ZMQ publisher, or P2P). Change it in the Monero Node section.",
+  ].filter((reason): reason is string => typeof reason === "string");
 
-  const isBlocked = blockReason !== "";
+  const isBlocked = blockers.length > 0;
+  const blockReason = blockers.join(" ");
 
   return (
-    <Stack gap="md">
+    <Stack gap="md" p="md">
       <Text size="sm" c="dimmed">
-        Every command is visible below. Review it before running. Supported
-        distros: Debian/Ubuntu and derivatives (Mint, Pop!_OS, Raspberry Pi OS),
-        Fedora, CentOS Stream, Rocky Linux, AlmaLinux, and RHEL. Image pulls
-        print live progress. Toggle verbose below for apt and Docker-install
-        output. If you are not root, the script may ask for your sudo password
-        on the terminal.
+        Every command is visible below — review it before running. Supported
+        distros: Debian/Ubuntu and derivatives (Mint, Pop!_OS, Raspberry Pi
+        OS), Fedora, CentOS Stream, Rocky Linux, AlmaLinux, and RHEL. Image
+        pulls print live progress. If you are not root, the script may ask for
+        your sudo password on the terminal.
       </Text>
 
-      <Card shadow="sm" padding="md" radius="md" withBorder>
-        <Text fw={500} mb="xs">
-          What this script does:
-        </Text>
-        <List size="sm" spacing="xs">
-          {scriptSummary.map((step, i) => (
-            <List.Item key={i}>{step}</List.Item>
-          ))}
-        </List>
+      {blockers.map((reason) => (
+        <Alert key={reason} variant="light" color="red" title="Fix this first">
+          {reason}
+        </Alert>
+      ))}
+
+      <Card withBorder padding="md" radius="md">
+        <Stack gap="sm">
+          <Group justify="space-between" align="center" wrap="wrap" gap="sm">
+            <Text fw={600}>Run the installer</Text>
+            <Switch
+              checked={verboseCommand}
+              onChange={(event) =>
+                setVerboseCommand(event.currentTarget.checked)
+              }
+              label="Verbose command (apt and Docker-install output)"
+              size="sm"
+            />
+          </Group>
+          <Group gap="sm" wrap="wrap">
+            <Tooltip
+              label={
+                isBlocked
+                  ? blockReason
+                  : currentConfigIsUploaded
+                    ? "Command is up to date — change settings to regenerate"
+                    : ""
+              }
+              disabled={!isBlocked && !currentConfigIsUploaded}
+            >
+              <Button
+                onClick={onGenerate}
+                disabled={currentConfigIsUploaded || isBlocked}
+                loading={isUploading}
+              >
+                Generate Install Command
+              </Button>
+            </Tooltip>
+            <Tooltip label={blockReason} disabled={!isBlocked}>
+              <Button
+                variant="default"
+                leftSection={<TbDownload />}
+                disabled={isBlocked}
+                onClick={handleDownload}
+              >
+                Download install.sh
+              </Button>
+            </Tooltip>
+          </Group>
+          <TextInput
+            placeholder="Press Generate Install Command"
+            label="Paste this into your terminal:"
+            value={commandToCopy ?? ""}
+            disabled={!commandToCopy}
+            rightSection={
+              <CopyButton value={commandToCopy ?? ""} timeout={2000}>
+                {({ copied, copy }) => (
+                  <Tooltip
+                    label={copied ? "Copied" : "Copy"}
+                    withArrow
+                    position="right"
+                  >
+                    <ActionIcon
+                      color={copied ? "teal" : "gray"}
+                      variant="subtle"
+                      onClick={copy}
+                    >
+                      {copied ? (
+                        <TbCheck style={{ width: rem(16) }} />
+                      ) : (
+                        <TbCopy style={{ width: rem(16) }} />
+                      )}
+                    </ActionIcon>
+                  </Tooltip>
+                )}
+              </CopyButton>
+            }
+          />
+        </Stack>
       </Card>
+
+      <SystemPackagesSection />
+
+      {defaultSecretWarnings.map((warning) => (
+        <Alert key={warning} variant="light" color="yellow">
+          {warning}
+        </Alert>
+      ))}
+
+      <Accordion variant="contained" chevronPosition="left">
+        <Accordion.Item value="summary">
+          <Accordion.Control aria-label="What this script does">
+            <Group gap="xs" wrap="nowrap">
+              <Text size="sm" fw={500}>
+                What this script does
+              </Text>
+              <Text size="xs" c="dimmed">
+                {`${scriptSummary.length} steps`}
+              </Text>
+            </Group>
+          </Accordion.Control>
+          <Accordion.Panel>
+            <List size="sm" spacing="xs">
+              {scriptSummary.map((step, i) => (
+                <List.Item key={i}>{step}</List.Item>
+              ))}
+            </List>
+          </Accordion.Panel>
+        </Accordion.Item>
+      </Accordion>
 
       <Stack gap="xs">
         <Group justify="space-between" align="center">
@@ -145,103 +246,6 @@ export default function InstallScriptPanel({
           ))}
         </Accordion>
       </Stack>
-
-      {hasDefaultDomain && (
-        <Text c="red" size="sm">
-          Please change all service domains from the default &quot;example.com&quot; in
-          the Traefik section before generating the script.
-        </Text>
-      )}
-
-      {hasP2PoolInvalidAddress && (
-        <Text c="red" size="sm">
-          P2Pool requires a valid primary Monero address (95 characters,
-          starting with 4) in the P2Pool section.
-        </Text>
-      )}
-
-      {hasMonerodPortCollision && (
-        <Text c="red" size="sm">
-          The P2P or ZMQ publisher bind port collides with a port monerod binds
-          inside the container (RPC, ZMQ publisher, or P2P). Change it in the
-          Monero Node section.
-        </Text>
-      )}
-
-      {defaultSecretWarnings.map((warning) => (
-        <Alert key={warning} variant="light" color="yellow">
-          {warning}
-        </Alert>
-      ))}
-
-      <SystemPackagesSection />
-
-      <Switch
-        checked={verboseCommand}
-        onChange={(event) => setVerboseCommand(event.currentTarget.checked)}
-        label="Verbose command (apt and Docker-install output)"
-      />
-
-      <Tooltip
-        label={
-          isBlocked
-            ? blockReason
-            : currentConfigIsUploaded
-              ? "Command is up to date — change settings to regenerate"
-              : ""
-        }
-        disabled={!isBlocked && !currentConfigIsUploaded}
-      >
-        <Button
-          onClick={onGenerate}
-          disabled={currentConfigIsUploaded || isBlocked}
-          loading={isUploading}
-        >
-          Generate Install Command
-        </Button>
-      </Tooltip>
-
-      <TextInput
-        placeholder="Press Generate Install Command"
-        label="Paste this into your terminal:"
-        value={commandToCopy ?? ""}
-        disabled={!commandToCopy}
-        rightSection={
-          <CopyButton value={commandToCopy ?? ""} timeout={2000}>
-            {({ copied, copy }) => (
-              <Tooltip label={copied ? "Copied" : "Copy"} withArrow position="right">
-                <ActionIcon
-                  color={copied ? "teal" : "gray"}
-                  variant="subtle"
-                  onClick={copy}
-                >
-                  {copied ? (
-                    <TbCheck style={{ width: rem(16) }} />
-                  ) : (
-                    <TbCopy style={{ width: rem(16) }} />
-                  )}
-                </ActionIcon>
-              </Tooltip>
-            )}
-          </CopyButton>
-        }
-      />
-
-      <Text size="sm">Or download and run manually:</Text>
-
-      <Tooltip
-        label={blockReason}
-        disabled={!isBlocked}
-      >
-        <Button
-          variant="light"
-          leftSection={<TbDownload />}
-          disabled={isBlocked}
-          onClick={handleDownload}
-        >
-          Download install.sh
-        </Button>
-      </Tooltip>
     </Stack>
   );
 }

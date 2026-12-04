@@ -1,0 +1,35 @@
+/* The card is a button, so Mantine leaves it with no hover state at all and
+   the inline selected colours it used to carry could not react to hover. Drive
+   both states from variables instead. */
+.card[data-with-border] {
+  --card-border: var(--mantine-color-default-border);
+  --card-bg: transparent;
+
+  border-color: var(--card-border);
+  background-color: var(--card-bg);
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+.card[data-with-border]:hover {
+  --card-border: var(--mantine-color-dark-3);
+  --card-bg: var(--mantine-color-default-hover);
+}
+
+:where([data-mantine-color-scheme="light"]) .card[data-with-border]:hover {
+  --card-border: var(--mantine-color-gray-5);
+}
+
+.card[data-with-border][data-checked] {
+  --card-border: var(--mantine-primary-color-filled);
+  --card-bg: var(--mantine-primary-color-light);
+}
+
+.card[data-with-border][data-checked]:hover {
+  --card-bg: color-mix(
+    in srgb,
+    var(--mantine-primary-color-filled) 30%,
+    var(--mantine-primary-color-light)
+  );
+}
