@@ -30,6 +30,13 @@ Object.defineProperty(window, "ResizeObserver", {
   value: ResizeObserverStub,
 });
 
+vi.mock("@/hooks/services-context", () => ({
+  useUpgradeSystemPackagesState: () => ({
+    upgradeSystemPackages: false,
+    setUpgradeSystemPackages: vi.fn(),
+  }),
+}));
+
 const phases: InstallScriptPhase[] = [
   { id: "helpers", title: "Helper functions", description: "Definitions", code: "run_cmd() { :; }\n" },
   {
@@ -109,6 +116,31 @@ describe("InstallScriptPanel phases", () => {
     // Opened panels stay mounted, so assert on the control, not the code.
     fireEvent.click(screen.getByRole("button", { name: "Collapse all" }));
     expect(screen.getByRole("button", { name: "Expand all" })).toBeTruthy();
+  });
+
+  it("places system packages and verbose options before Generate", () => {
+    renderPanel();
+
+    const systemPackages = screen.getByText("System packages");
+    const verboseToggle = screen.getByRole("switch", {
+      name: "Verbose command (apt and Docker-install output)",
+    });
+    const generateButton = screen.getByRole("button", {
+      name: "Generate Install Command",
+    });
+
+    expect(
+      systemPackages.compareDocumentPosition(verboseToggle) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      verboseToggle.compareDocumentPosition(generateButton) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(verboseToggle).toHaveProperty("disabled", false);
+
+    fireEvent.click(verboseToggle);
+    expect(verboseToggle).toHaveProperty("checked", true);
   });
 
   it("still downloads the complete script", () => {

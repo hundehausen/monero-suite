@@ -1,14 +1,9 @@
 "use client";
 
-import {
-  Button,
-  Group,
-  Switch,
-  Text,
-} from "@mantine/core";
+import { Button, Group, Radio, Stack, Text } from "@mantine/core";
 import { useServicesContext, useMonerodState } from "@/hooks/services-context";
-import ExplainingLabel from "../ExplainingLabel";
 import AccordionItemComponent from "./AccordionItemComponent";
+import SelectableOptionCard from "./SelectableOptionCard";
 import { useSectionFocus } from "../section-focus";
 import { ADVANCED_CONFIG_ID } from "./MoneroNode/AdvancedConfigModal";
 
@@ -29,41 +24,53 @@ const MoneroNodeSection = () => {
       alwaysOn
     >
       <Text size="sm">{services["monerod"].description}</Text>
-      <Switch
-        checked={isMoneroPublicNode}
-        label="Node Visibility"
-        labelPosition="left"
-        onChange={(event) =>
-          setIsMoneroPublicNode(event.currentTarget.checked)
-        }
-        onLabel="Public"
-        offLabel="Private"
-        size="lg"
-        styles={{
-          track: {
-            width: "70px",
-          },
-        }}
-      />
-      <Switch
-        checked={isPrunedNode}
-        label={
-          <ExplainingLabel
-            label="Storage Mode"
-            explanation="Pruning reduces blockchain storage by 2/3 while keeping the full transaction history. Your node stays fully functional with no privacy or security trade-offs."
+      <Radio.Group
+        value={isMoneroPublicNode ? "public" : "private"}
+        onChange={(value) => setIsMoneroPublicNode(value === "public")}
+        label="Node visibility"
+        description="Choose who can connect to your node. Public nodes help support the Monero network, while private nodes are intended for your own wallets and services."
+      >
+        <Stack gap="xs" mt="xs">
+          <SelectableOptionCard
+            value="private"
+            title="Private"
+            badge="Personal use"
+            description="Use the node with your own wallets and services without offering public RPC access. Best for a personal wallet or home setup."
+            selected={!isMoneroPublicNode}
           />
-        }
-        labelPosition="left"
-        onChange={(event) => setIsPrunedNode(event.currentTarget.checked)}
-        onLabel="Pruned"
-        offLabel="Full"
-        size="lg"
-        styles={{
-          track: {
-            width: "70px",
-          },
-        }}
-      />
+          <SelectableOptionCard
+            value="public"
+            title="Public"
+            badge="Supports network"
+            description="Allow inbound peer connections and let other wallets use your node. Choose this only when you want to operate a reachable public node."
+            selected={isMoneroPublicNode}
+          />
+        </Stack>
+      </Radio.Group>
+
+      <Radio.Group
+        value={isPrunedNode ? "pruned" : "full"}
+        onChange={(value) => setIsPrunedNode(value === "pruned")}
+        label="Storage mode"
+        description="Both options validate transactions and blocks. Choose how much blockchain history you want to store and serve."
+      >
+        <Stack gap="xs" mt="xs">
+          <SelectableOptionCard
+            value="full"
+            title="Full node"
+            badge="Complete history"
+            description="Store the complete blockchain and serve all historical blocks. Choose this when you have plenty of disk space."
+            selected={!isPrunedNode}
+          />
+          <SelectableOptionCard
+            value="pruned"
+            title="Pruned node"
+            badge="Recommended"
+            description="Use about two-thirds less disk space while remaining a fully validating node. Best for most personal nodes."
+            selected={isPrunedNode}
+          />
+        </Stack>
+      </Radio.Group>
 
       <Group mt="md">
         <Button

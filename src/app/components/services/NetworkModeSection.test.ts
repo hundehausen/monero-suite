@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Accordion, MantineProvider } from "@mantine/core";
 import NetworkModeSection from "./NetworkModeSection";
 
@@ -31,7 +31,7 @@ Object.defineProperty(window, "ResizeObserver", {
 
 const networkModeState = {
   networkMode: "local",
-  setNetworkMode: () => {},
+  setNetworkMode: vi.fn(),
 };
 
 vi.mock("@/hooks/services-context", () => ({
@@ -54,37 +54,48 @@ const renderSection = () =>
 describe("NetworkModeSection", () => {
   afterEach(() => {
     cleanup();
+    networkModeState.networkMode = "local";
+    networkModeState.setNetworkMode.mockReset();
   });
 
-  it("lets NAT/VPS labels wrap instead of overflowing a narrow panel", () => {
-    const { container } = renderSection();
+  it("shows NAT and VPS option cards with the current selection", () => {
+    renderSection();
 
-    expect(
-      screen.getByRole("radio", { name: "Local Network (behind NAT)" })
-    ).toBeTruthy();
-    expect(
+    const localCard = screen.getByRole("radio", {
+      name: /Local network \(NAT\) Home setup/,
+    });
+    const exposedCard = screen.getByRole("radio", {
+      name: /VPS \/ public server Directly exposed/,
+    });
+
+    expect(localCard.getAttribute("aria-checked")).toBe("true");
+    expect(exposedCard.getAttribute("aria-checked")).toBe("false");
+    expect(screen.getByText(/Service ports stay on localhost/)).toBeTruthy();
+    expect(screen.getByText(/Service ports can be reachable publicly/)).toBeTruthy();
+  });
+
+  it("forwards the VPS selection to setNetworkMode", () => {
+    renderSection();
+
+    fireEvent.click(
       screen.getByRole("radio", {
-        name: "VPS or directly exposed to the internet",
+        name: /VPS \/ public server Directly exposed/,
       })
-    ).toBeTruthy();
-
-    const group = screen.getByRole("radiogroup");
-    expect(group.getAttribute("data-full-width")).toBe("true");
-
-    const labels = container.querySelectorAll(".mantine-SegmentedControl-label");
-    expect(labels.length).toBe(2);
-    for (const label of labels) {
-      expect(label).toHaveProperty("style");
-      expect((label as HTMLElement).style.whiteSpace).toBe("normal");
-    }
-
-    const inner = container.querySelectorAll(
-      ".mantine-SegmentedControl-innerLabel"
     );
-    expect(inner.length).toBe(2);
-    for (const el of inner) {
-      expect((el as HTMLElement).style.overflowWrap).toBe("break-word");
-      expect((el as HTMLElement).style.whiteSpace).toBe("normal");
-    }
+
+    expect(networkModeState.setNetworkMode).toHaveBeenCalledWith("exposed");
+  });
+
+  it("allows a VPS configuration to switch back to NAT", () => {
+    networkModeState.networkMode = "exposed";
+    renderSection();
+
+    fireEvent.click(
+      screen.getByRole("radio", {
+        name: /Local network \(NAT\) Home setup/,
+      })
+    );
+
+    expect(networkModeState.setNetworkMode).toHaveBeenCalledWith("local");
   });
 });

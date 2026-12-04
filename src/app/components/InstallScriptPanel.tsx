@@ -22,6 +22,7 @@ import { SiGnubash } from "react-icons/si";
 import { CodeHighlight } from "@mantine/code-highlight";
 import type { InstallScriptPhase } from "@/lib/script-generator";
 import { installScriptPhaseLines } from "@/lib/script-generator";
+import SystemPackagesSection from "./services/SystemPackagesSection";
 
 interface InstallScriptPanelProps {
   fullScript: string;
@@ -173,6 +174,14 @@ export default function InstallScriptPanel({
         </Alert>
       ))}
 
+      <SystemPackagesSection />
+
+      <Switch
+        checked={verboseCommand}
+        onChange={(event) => setVerboseCommand(event.currentTarget.checked)}
+        label="Verbose command (apt and Docker-install output)"
+      />
+
       <Tooltip
         label={
           isBlocked
@@ -191,13 +200,6 @@ export default function InstallScriptPanel({
           Generate Install Command
         </Button>
       </Tooltip>
-
-      <Switch
-        checked={verboseCommand}
-        onChange={(event) => setVerboseCommand(event.currentTarget.checked)}
-        label="Verbose command (apt and Docker-install output)"
-        disabled={!installationCommand}
-      />
 
       <TextInput
         placeholder="Press Generate Install Command"

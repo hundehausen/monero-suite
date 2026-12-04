@@ -2,7 +2,7 @@
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { Accordion, MantineProvider } from "@mantine/core";
+import { MantineProvider } from "@mantine/core";
 import SystemPackagesSection from "./SystemPackagesSection";
 
 Object.defineProperty(window, "matchMedia", {
@@ -33,11 +33,7 @@ const renderSection = () =>
     createElement(
       MantineProvider,
       null,
-      createElement(
-        Accordion,
-        { defaultValue: "system-packages" },
-        createElement(SystemPackagesSection)
-      )
+      createElement(SystemPackagesSection)
     )
   );
 
