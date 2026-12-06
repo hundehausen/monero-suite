@@ -1,8 +1,35 @@
-import { del, list } from "@vercel/blob";
+import { del, list, type ListBlobResultBlob } from "@vercel/blob";
 import { timingSafeEqual } from "crypto";
 import { isBefore, subHours } from "date-fns";
 
 export const dynamic = "force-dynamic";
+
+/**
+ * Reads every page of the blob store. `list` returns at most 1000 blobs per
+ * call, so a single call silently skips whatever comes after the first page
+ * and those scripts would never be deleted.
+ *
+ * Pages are collected before anything is deleted, so a deletion cannot shift
+ * the cursor. A page that claims more results without handing back a new
+ * cursor ends the walk instead of looping forever.
+ */
+async function listAllBlobs(): Promise<ListBlobResultBlob[]> {
+  const blobs: ListBlobResultBlob[] = [];
+  const usedCursors = new Set<string>();
+  let cursor: string | undefined;
+
+  for (;;) {
+    const page = await list(cursor === undefined ? undefined : { cursor });
+    blobs.push(...page.blobs);
+
+    if (!page.hasMore || !page.cursor || usedCursors.has(page.cursor)) {
+      return blobs;
+    }
+
+    usedCursors.add(page.cursor);
+    cursor = page.cursor;
+  }
+}
 
 export async function GET(request: Request) {
 
@@ -23,7 +50,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    const { blobs } = await list();
+    const blobs = await listAllBlobs();
     const cutoffTime = subHours(new Date(), 24);
     
     const blobsToDelete = blobs.filter((blob) =>
