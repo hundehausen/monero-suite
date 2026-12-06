@@ -168,17 +168,26 @@ set -e
 echo "==> Polling monerod container status"
 wait_container_running "monerod" "${MONEROD_ATTEMPTS}" "${MONEROD_SLEEP_SECS}"
 
-echo "==> RPC probe (unrestricted RPC inside monerod container)"
-# Port 18081 is not published to the host in local networkMode; probe inside monerod.
-# Prefer /get_info (simple HTTP JSON, same family as the monerod healthcheck's
-# /get_height). /get_version is JSON-RPC-only and fails with curl GET + -f.
+echo "==> RPC probe (unrestricted RPC on 18081, from outside monerod)"
+# Port 18081 is not published to the host in local networkMode, so reach monerod
+# over the compose network by its container IP and curl it from the outer
+# container. Do not exec into monerod: that image is third-party and does not
+# ship curl, which is what broke this probe when the :latest tag moved.
+# Prefer /get_info (simple HTTP JSON). /get_version is JSON-RPC-only and fails
+# with a plain curl GET.
 rpc_ok=0
 RPC_ATTEMPTS="${E2E_RPC_ATTEMPTS:-18}"
 RPC_SLEEP_SECS="${E2E_RPC_SLEEP_SECS:-5}"
 for ((i = 1; i <= RPC_ATTEMPTS; i++)); do
+  : >"${ARTIFACTS_DIR}/get_info.json"
+  : >"${ARTIFACTS_DIR}/get_info.err"
+  # Re-resolve every attempt: monerod can be recreated with a new IP.
+  monerod_ip="$(docker exec "${CONTAINER_NAME}" bash -c \
+    "docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' monerod" \
+    2>/dev/null | tr -d '[:space:]')"
   # Capture both stdout and curl/docker errors for debugging.
-  if docker exec "${CONTAINER_NAME}" bash -c \
-    'docker exec monerod curl -sS --max-time 5 http://127.0.0.1:18081/get_info' \
+  if [[ -n "${monerod_ip}" ]] && docker exec -e MONEROD_IP="${monerod_ip}" "${CONTAINER_NAME}" bash -c \
+    'curl -sS --max-time 5 "http://${MONEROD_IP}:18081/get_info"' \
     >"${ARTIFACTS_DIR}/get_info.json" 2>"${ARTIFACTS_DIR}/get_info.err"; then
     if grep -Eq '"height"|status' "${ARTIFACTS_DIR}/get_info.json" 2>/dev/null; then
       rpc_ok=1
@@ -186,7 +195,7 @@ for ((i = 1; i <= RPC_ATTEMPTS; i++)); do
     fi
   fi
   err="$(tr '\n' ' ' <"${ARTIFACTS_DIR}/get_info.err" 2>/dev/null || true)"
-  echo "    RPC not ready yet (attempt ${i}/${RPC_ATTEMPTS})${err:+ — ${err}}"
+  echo "    RPC not ready yet (attempt ${i}/${RPC_ATTEMPTS}, monerod ip='${monerod_ip:-unknown}')${err:+ — ${err}}"
   sleep "${RPC_SLEEP_SECS}"
 done
 [[ "${rpc_ok}" -eq 1 ]] || die "RPC probe failed — no JSON from get_info"
