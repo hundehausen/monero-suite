@@ -34,7 +34,6 @@ const Header = () => {
           height={32}
           fetchPriority="high"
           loading="eager"
-          placeholder="blur"
         />
         <Title order={1} fz={{ base: 18, md: 22 }} lh={1} lineClamp={1}>
           Monero Suite
