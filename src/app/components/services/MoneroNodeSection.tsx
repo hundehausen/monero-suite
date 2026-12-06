@@ -59,14 +59,13 @@ const MoneroNodeSection = () => {
             value="full"
             title="Full node"
             badge="Complete history"
-            description="Store the complete blockchain and serve all historical blocks. Choose this when you have plenty of disk space."
+            description="Store the complete blockchain and serve all historical blocks. Needs about 285 GB of disk today, growing by roughly 30 GB a year."
             selected={!isPrunedNode}
           />
           <SelectableOptionCard
             value="pruned"
             title="Pruned node"
-            badge="Recommended"
-            description="Use about two-thirds less disk space while remaining a fully validating node. Best for most personal nodes."
+            description="Stay a fully validating node on about 113 GB of disk today, growing by roughly 7 GB a year. Choose this when disk space is limited."
             selected={isPrunedNode}
           />
         </Stack>

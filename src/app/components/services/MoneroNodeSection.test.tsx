@@ -74,7 +74,7 @@ describe("MoneroNodeSection", () => {
     state.setIsPrunedNode.mockReset();
   });
 
-  it("shows the selected options and explanatory recommendations", () => {
+  it("shows the selected options and their disk requirements", () => {
     renderSection();
 
     expect(
@@ -87,17 +87,16 @@ describe("MoneroNodeSection", () => {
         "aria-checked"
       )
     ).toBe("true");
-    expect(screen.getByText("Recommended")).toBeTruthy();
-    expect(
-      screen.getByText(/Use about two-thirds less disk space/)
-    ).toBeTruthy();
+    expect(screen.queryByText("Recommended")).toBeNull();
+    expect(screen.getByText(/about 285 GB of disk/)).toBeTruthy();
+    expect(screen.getByText(/about 113 GB of disk/)).toBeTruthy();
   });
 
   it("forwards private and pruned selections to their state setters", () => {
     renderSection();
 
     fireEvent.click(screen.getByRole("radio", { name: /Private Personal use/ }));
-    fireEvent.click(screen.getByRole("radio", { name: /Pruned node Recommended/ }));
+    fireEvent.click(screen.getByRole("radio", { name: /Pruned node/ }));
 
     expect(state.setIsMoneroPublicNode).toHaveBeenCalledWith(false);
     expect(state.setIsPrunedNode).toHaveBeenCalledWith(true);

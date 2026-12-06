@@ -18,7 +18,7 @@ export const useBasicConfig = () => {
   
   const [isPrunedNode, setIsPrunedNode] = useQueryState(
     "isPrunedNode",
-    parseAsBoolean.withDefault(false)
+    parseAsBoolean.withDefault(true)
   );
   
   const [isSyncPrunedBlocks, setIsSyncPrunedBlocks] = useQueryState(
