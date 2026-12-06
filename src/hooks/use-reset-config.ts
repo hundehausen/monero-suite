@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
+import type { Route } from "next";
 import { usePathname, useRouter } from "next/navigation";
 import { useResetSecrets } from "./use-secret-state";
 
@@ -16,6 +17,7 @@ export function useResetConfig() {
 
   return useCallback(() => {
     resetSecrets();
-    router.replace(pathname, { scroll: false });
+    // usePathname returns a plain string; typedRoutes needs the route type.
+    router.replace(pathname as Route, { scroll: false });
   }, [pathname, router, resetSecrets]);
 }

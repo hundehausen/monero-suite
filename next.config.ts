@@ -1,7 +1,8 @@
-/** @type {import('next').NextConfig} */
+import type { NextConfig } from "next";
+
 const isDev = process.env.NODE_ENV === "development";
 
-const nextConfig = {
+const nextConfig: NextConfig = {
   // next dev only serves HTTP. Browsers on another machine use the LAN IP as
   // origin; without this, /_next chunks and HMR return 403.
   ...(isDev
@@ -9,6 +10,12 @@ const nextConfig = {
         allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "172.*.*.*"],
       }
     : {}),
+  // Type-checks every internal href and router call against the real routes.
+  typedRoutes: true,
+  experimental: {
+    // react-icons and date-fns are optimized by default; Mantine is not.
+    optimizePackageImports: ["@mantine/core", "@mantine/hooks"],
+  },
   async headers() {
     return [
       {
@@ -54,4 +61,4 @@ const nextConfig = {
   },
 };
 
-module.exports = nextConfig;
+export default nextConfig;
