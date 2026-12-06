@@ -29,13 +29,20 @@ vi.mock("nuqs", async () => {
   };
 });
 
+const generators = vi.hoisted(() => ({
+  generateAllServices: vi.fn(() => ({})),
+}));
+
 vi.mock("@/lib/service-generators", () => ({
-  generateAllServices: () => ({}),
+  generateAllServices: generators.generateAllServices,
   filterServicesByArchitecture: (services: unknown) => services,
 }));
 
 vi.mock("./services", async () => {
   const React = await import("react");
+  // nuqs returns a stable setter per key; the doubles have to match that or
+  // every render looks like a state change.
+  const noop = () => {};
 
   const useP2PoolService = () => {
     const [p2PoolMode, setP2PoolMode] = React.useState("full");
@@ -50,7 +57,7 @@ vi.mock("./services", async () => {
     const [zmqPubEnabled, setZmqPubEnabled] = React.useState(false);
     const [zmqPubBindPort, setZmqPubBindPort] = React.useState("18083");
     return {
-      stateFunctions: { isPrunedNode: false, isSyncPrunedBlocks: false, setIsSyncPrunedBlocks: () => {}, zmqPubEnabled, setZmqPubEnabled, zmqPubBindPort, setZmqPubBindPort },
+      stateFunctions: { isPrunedNode: false, isSyncPrunedBlocks: false, setIsSyncPrunedBlocks: noop, zmqPubEnabled, setZmqPubEnabled, zmqPubBindPort, setZmqPubBindPort },
     };
   };
 
@@ -58,13 +65,13 @@ vi.mock("./services", async () => {
     return {
       stateFunctions: {
         isMonitoring: false,
-        setIsMonitoring: () => {},
+        setIsMonitoring: noop,
         grafanaDomain: "localhost:3000",
-        setGrafanaDomain: () => {},
+        setGrafanaDomain: noop,
         grafanaAdminUser: "admin",
-        setGrafanaAdminUser: () => {},
+        setGrafanaAdminUser: noop,
         grafanaAdminPassword: "admin",
-        setGrafanaAdminPassword: () => {},
+        setGrafanaAdminPassword: noop,
       },
     };
   };
@@ -95,9 +102,9 @@ vi.mock("./services", async () => {
           isMoneroWalletRpc,
           setIsMoneroWalletRpc,
           walletRpcUser: "monero",
-          setWalletRpcUser: () => {},
+          setWalletRpcUser: noop,
           walletRpcPassword: "changeme",
-          setWalletRpcPassword: () => {},
+          setWalletRpcPassword: noop,
         },
       };
     },
@@ -127,7 +134,7 @@ vi.mock("./services", async () => {
       stateFunctions: { isTraefik: false, isTraefikMonerod: false, isTraefikStagenet: false, isTraefikGrafana: false, isTraefikPortainer: false, isTraefikLws: false, isTraefikMoneroPay: false },
     }),
     usePortainerService: () => ({
-      stateFunctions: { isPortainer: false, setPortainerDomain: () => {}, portainerDomain: "portainer.example.com" },
+      stateFunctions: { isPortainer: false, setPortainerDomain: noop, portainerDomain: "portainer.example.com" },
     }),
     useCuprateService: () => ({
       stateFunctions: { isCuprateEnabled: false },
@@ -142,13 +149,13 @@ vi.mock("./services", async () => {
     useMoneroLwsService: () => {
       const [isMoneroLws, setIsMoneroLws] = React.useState(false);
       return {
-        stateFunctions: { isMoneroLws, setIsMoneroLws, lwsDomain: "lws.example.com", setLwsDomain: () => {} },
+        stateFunctions: { isMoneroLws, setIsMoneroLws, lwsDomain: "lws.example.com", setLwsDomain: noop },
       };
     },
     useMoneroPayService: () => {
       const [isMoneroPay, setIsMoneroPay] = React.useState(false);
       return {
-        stateFunctions: { isMoneroPay, setIsMoneroPay, moneroPayDomain: "pay.example.com", setMoneroPayDomain: () => {} },
+        stateFunctions: { isMoneroPay, setIsMoneroPay, moneroPayDomain: "pay.example.com", setMoneroPayDomain: noop },
       };
     },
   };
@@ -214,5 +221,36 @@ describe("useServices MoneroPay auto-enable wallet-rpc", () => {
     });
 
     expect(result.current.stateFunctions.isMoneroWalletRpc).toBe(true);
+  });
+});
+
+describe("useServices derived data", () => {
+  it("does not rebuild config, services or state on a re-render", () => {
+    const { result, rerender } = renderHook(() => useServices());
+    const first = result.current;
+    generators.generateAllServices.mockClear();
+
+    rerender();
+    rerender();
+
+    expect(result.current.config).toBe(first.config);
+    expect(result.current.services).toBe(first.services);
+    expect(result.current.stateFunctions).toBe(first.stateFunctions);
+    expect(generators.generateAllServices).not.toHaveBeenCalled();
+  });
+
+  it("rebuilds the config and regenerates services when a setting changes", () => {
+    const { result } = renderHook(() => useServices());
+    const first = result.current;
+    generators.generateAllServices.mockClear();
+
+    act(() => {
+      result.current.stateFunctions.setP2PoolMode("mini");
+    });
+
+    expect(result.current.config).not.toBe(first.config);
+    expect(result.current.config.p2pool.p2PoolMode).toBe("mini");
+    expect(result.current.config.p2pool).not.toBe(first.config.p2pool);
+    expect(generators.generateAllServices).toHaveBeenCalled();
   });
 });

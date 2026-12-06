@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { parseAsBoolean, parseAsStringEnum, useQueryState } from "nuqs";
 
 import {
@@ -39,6 +39,7 @@ import {
   generateAllServices,
 } from "@/lib/service-generators";
 import { useStripSecretQueryParams } from "./use-secret-state";
+import { useStableObject } from "./use-stable-object";
 
 export * from "./services";
 
@@ -85,7 +86,8 @@ export const useServices = () => {
   const { p2PoolMode } = p2PoolService.stateFunctions;
   const { miningMode, setMiningMode } = xmrigService.stateFunctions;
   const { hsP2Pool, setHsP2Pool } = torService.stateFunctions;
-  const { isPrunedNode, isSyncPrunedBlocks } = monerodService.stateFunctions;
+  const { isPrunedNode, isSyncPrunedBlocks, setIsSyncPrunedBlocks } =
+    monerodService.stateFunctions;
   const { isMoneroPay } = moneroPayService.stateFunctions;
   const { isMoneroWalletRpc, setIsMoneroWalletRpc } = moneroWalletRpcService.stateFunctions;
 
@@ -118,9 +120,8 @@ export const useServices = () => {
 
   // Should remove sync-pruned-blocks flag, if user switches from pruned node to full node
   useEffect(() => {
-    if (!isPrunedNode && isSyncPrunedBlocks)
-      monerodService.stateFunctions.setIsSyncPrunedBlocks(false);
-  }, [isPrunedNode, isSyncPrunedBlocks, monerodService.stateFunctions]);
+    if (!isPrunedNode && isSyncPrunedBlocks) setIsSyncPrunedBlocks(false);
+  }, [isPrunedNode, isSyncPrunedBlocks, setIsSyncPrunedBlocks]);
 
   // MoneroPay talks to wallet-rpc. Keep wallet-rpc on whenever pay is enabled,
   // including if the user tries to turn wallet-rpc off while pay is still on.
@@ -130,7 +131,9 @@ export const useServices = () => {
     }
   }, [isMoneroPay, isMoneroWalletRpc, setIsMoneroWalletRpc]);
 
-  const stateFunctions = {
+  // Every object below is rebuilt on each render, so each one is stabilised:
+  // the generated files and the context value are memoised on their identity.
+  const stateFunctions = useStableObject({
     architecture,
     setArchitecture,
     networkMode,
@@ -151,18 +154,25 @@ export const useServices = () => {
     ...fcmpStressnetService.stateFunctions,
     ...moneroLwsService.stateFunctions,
     ...moneroPayService.stateFunctions,
-  };
+  });
 
-  const config = {
-    architecture,
-    networkMode,
-    upgradeSystemPackages,
-    monerod: pickConfigGroup(monerodService.stateFunctions, monerodConfigSchema),
-    stagenet: pickConfigGroup(monerodStagenetService.stateFunctions, stagenetConfigSchema),
-    p2pool: pickConfigGroup(p2PoolService.stateFunctions, p2poolConfigSchema),
-    mining: pickConfigGroup(xmrigService.stateFunctions, miningConfigSchema),
-    tor: pickConfigGroup(torService.stateFunctions, torConfigSchema),
-    services: pickConfigGroup(
+  const monerod = useStableObject(
+    pickConfigGroup(monerodService.stateFunctions, monerodConfigSchema)
+  );
+  const stagenet = useStableObject(
+    pickConfigGroup(monerodStagenetService.stateFunctions, stagenetConfigSchema)
+  );
+  const p2pool = useStableObject(
+    pickConfigGroup(p2PoolService.stateFunctions, p2poolConfigSchema)
+  );
+  const mining = useStableObject(
+    pickConfigGroup(xmrigService.stateFunctions, miningConfigSchema)
+  );
+  const tor = useStableObject(
+    pickConfigGroup(torService.stateFunctions, torConfigSchema)
+  );
+  const serviceToggles = useStableObject(
+    pickConfigGroup(
       {
         ...moneroWalletRpcService.stateFunctions,
         ...watchtowerService.stateFunctions,
@@ -175,12 +185,25 @@ export const useServices = () => {
         ...moneroPayService.stateFunctions,
       },
       serviceToggleSchema
-    ),
-  } satisfies FullConfig;
+    )
+  );
 
-  const services = filterServicesByArchitecture(
-    generateAllServices(config),
-    architecture
+  const config = useStableObject({
+    architecture,
+    networkMode,
+    upgradeSystemPackages,
+    monerod,
+    stagenet,
+    p2pool,
+    mining,
+    tor,
+    services: serviceToggles,
+  }) satisfies FullConfig;
+
+  const services = useMemo(
+    () =>
+      filterServicesByArchitecture(generateAllServices(config), architecture),
+    [config, architecture]
   );
 
   return {

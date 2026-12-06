@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, ReactNode } from "react";
+import { createContext, useContext, useMemo, ReactNode } from "react";
 import { useServices } from "./use-services";
 import {
   useMonerodService,
@@ -41,7 +41,13 @@ export type ServicesContextType = ReturnType<typeof useServices>;
 const ServicesContext = createContext<ServicesContextType | null>(null);
 
 export function ServicesProvider({ children }: { children: ReactNode }) {
-  const value = useServices();
+  const { services, config, stateFunctions } = useServices();
+  // Without a stable value every consumer re-renders and every memoised
+  // generation below it recomputes, even when nothing changed.
+  const value = useMemo(
+    () => ({ services, config, stateFunctions }),
+    [services, config, stateFunctions]
+  );
   return (
     <ServicesContext.Provider value={value}>
       {children}
