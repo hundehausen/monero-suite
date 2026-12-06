@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { MiningMode, P2PoolMode, networkModes, p2poolModes } from "@/hooks/use-services";
 import {
   Alert,
@@ -31,6 +31,10 @@ const MODE_LABELS: Record<P2PoolMode, string> = {
   full: "Full",
 };
 
+// Module scope, not a ref: the section unmounts while its accordion row is
+// collapsed, and the row switch still has to remember the last network.
+let lastMode: P2PoolMode = p2poolModes.mini;
+
 const P2PoolSection = () => {
   const { services } = useServicesContext();
   const {
@@ -50,9 +54,8 @@ const P2PoolSection = () => {
 
   // The row switch turns P2Pool on and off; remember which network was in use
   // so switching back on does not silently change it.
-  const lastMode = useRef<P2PoolMode>(p2poolModes.mini);
   useEffect(() => {
-    if (p2PoolMode !== p2poolModes.none) lastMode.current = p2PoolMode;
+    if (p2PoolMode !== p2poolModes.none) lastMode = p2PoolMode;
   }, [p2PoolMode]);
 
   const p2poolPayoutAddressError = () => {
@@ -71,9 +74,7 @@ const P2PoolSection = () => {
       value="p2pool"
       title="P2Pool"
       checked={p2PoolMode !== p2poolModes.none}
-      onToggle={(on) =>
-        setP2PoolMode(on ? lastMode.current : p2poolModes.none)
-      }
+      onToggle={(on) => setP2PoolMode(on ? lastMode : p2poolModes.none)}
       toggleLabel="Enable P2Pool"
       stateLabel={MODE_LABELS[p2PoolMode]}
     >

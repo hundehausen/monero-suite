@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Accordion, MantineProvider } from "@mantine/core";
 import P2PoolSection from "./P2PoolSection";
 
@@ -31,7 +31,7 @@ Object.defineProperty(window, "ResizeObserver", {
 
 const p2poolState = {
   p2PoolMode: "none",
-  setP2PoolMode: () => {},
+  setP2PoolMode: vi.fn(),
   p2PoolPayoutAddress: "",
   setP2PoolPayoutAddress: () => {},
   p2PoolMiningThreads: 1,
@@ -82,6 +82,7 @@ describe("P2PoolSection", () => {
     cleanup();
     p2poolState.p2PoolMode = "none";
     p2poolState.isP2PoolStratumPublic = false;
+    p2poolState.setP2PoolMode.mockClear();
     networkModeState.networkMode = "local";
   });
 
@@ -119,5 +120,18 @@ describe("P2PoolSection", () => {
     expect(
       screen.getByRole("checkbox", { name: /Allow external miners/i })
     ).toBeTruthy();
+  });
+
+  it("switches back on with the last network after the section unmounted", () => {
+    p2poolState.p2PoolMode = "nano";
+    const { unmount } = renderSection();
+    // Collapsing the accordion row unmounts the section body.
+    unmount();
+
+    p2poolState.p2PoolMode = "none";
+    renderSection();
+    fireEvent.click(screen.getByRole("switch", { name: "Enable P2Pool" }));
+
+    expect(p2poolState.setP2PoolMode).toHaveBeenCalledWith("nano");
   });
 });

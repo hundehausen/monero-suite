@@ -1,7 +1,7 @@
 "use client";
 
 import { Box, Drawer, ScrollArea, Splitter } from "@mantine/core";
-import { useHotkeys } from "@mantine/hooks";
+import { useHotkeys, useMounted } from "@mantine/hooks";
 import Preview from "./Preview";
 import Selection from "./Selection";
 import { useServicesContext, useHasDefaultDomain } from "@/hooks/services-context";
@@ -83,19 +83,14 @@ function DesktopShell({
 
   if (kind === "advanced-2") {
     return (
-      <>
-        <Splitter {...splitterChrome} key="advanced-2">
-          <Splitter.Pane defaultSize={42} min={20}>
-            {advancedPane}
-          </Splitter.Pane>
-          <Splitter.Pane defaultSize={58} min={25}>
-            {preview}
-          </Splitter.Pane>
-        </Splitter>
-        <Box display="none">
-          <Selection />
-        </Box>
-      </>
+      <Splitter {...splitterChrome} key="advanced-2">
+        <Splitter.Pane defaultSize={42} min={20}>
+          {advancedPane}
+        </Splitter.Pane>
+        <Splitter.Pane defaultSize={58} min={25}>
+          {preview}
+        </Splitter.Pane>
+      </Splitter>
     );
   }
 
@@ -117,6 +112,9 @@ export default function Main() {
     useSectionFocus();
   const mdUp = useMdUp();
   const lgUp = useLgUp();
+  const mounted = useMounted();
+  const showMobile = !mounted || !mdUp;
+  const showDesktop = !mounted || mdUp;
   const shellKind = desktopShellKind({ advancedOpened, lgUp });
 
   useEffect(() => {
@@ -276,7 +274,7 @@ export default function Main() {
 
   const previewCard = (fill: boolean) => (
     <Preview
-      dockerCompose={dockerCompose}
+      composeYaml={dockerComposeYaml}
       bashCommands={bashCommands}
       envString={envString}
       hasDefaultDomain={hasDefaultDomain}
@@ -301,13 +299,20 @@ export default function Main() {
       >
         {formOpened ? <Selection /> : null}
       </Drawer>
-      {/* CSS visibility, not useMdUp: that hook is false on the server and mismatches desktop. */}
-      <Box hiddenFrom="md" px={8}>
-        {previewCard(false)}
-      </Box>
-      <Box visibleFrom="md">
-        <DesktopShell kind={shellKind} preview={previewCard(true)} />
-      </Box>
+      {/* Both trees render until hydration and CSS hides one, so there is no
+          layout flash and no mismatch (useMdUp is false on the server). After
+          that only the tree for this viewport stays mounted — otherwise a
+          phone would keep re-rendering the desktop form and preview too. */}
+      {showMobile ? (
+        <Box hiddenFrom="md" px={8}>
+          {previewCard(false)}
+        </Box>
+      ) : null}
+      {showDesktop ? (
+        <Box visibleFrom="md">
+          <DesktopShell kind={shellKind} preview={previewCard(true)} />
+        </Box>
+      ) : null}
       <AdvancedConfigModal
         opened={advancedOpened && !mdUp}
         onClose={closeAdvanced}

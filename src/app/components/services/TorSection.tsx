@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { TorProxyMode, torProxyModes } from "@/hooks/use-services";
 import { Alert, Checkbox, Code, SegmentedControl, Text, Stack, Divider } from "@mantine/core";
 import { useServicesContext, useTorState, useNetworkModeState, useMonerodState } from "@/hooks/services-context";
@@ -12,6 +12,10 @@ const PROXY_LABELS: Record<TorProxyMode, string> = {
   "tx-only": "Tx only",
   full: "Full",
 };
+
+// Module scope, not a ref: the section unmounts while its accordion row is
+// collapsed, and the row switch still has to remember the last proxy mode.
+let lastProxyMode: TorProxyMode = torProxyModes.txonly;
 
 const TorSection = () => {
   const { services } = useServicesContext();
@@ -55,14 +59,13 @@ const TorSection = () => {
 
   // The row switch covers proxy and onion services together, so it needs the
   // last proxy mode to switch back on with.
-  const lastProxyMode = useRef<TorProxyMode>(torProxyModes.txonly);
   useEffect(() => {
-    if (torProxyMode !== torProxyModes.none) lastProxyMode.current = torProxyMode;
+    if (torProxyMode !== torProxyModes.none) lastProxyMode = torProxyMode;
   }, [torProxyMode]);
 
   const handleToggle = (on: boolean) => {
     if (on) {
-      setTorProxyMode(lastProxyMode.current);
+      setTorProxyMode(lastProxyMode);
       return;
     }
     setTorProxyMode(torProxyModes.none);

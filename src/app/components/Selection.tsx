@@ -86,6 +86,9 @@ const Selection = () => {
               multiple
               variant="contained"
               chevronPosition="left"
+              // A collapsed section keeps no inputs mounted, so a keystroke in
+              // one section does not re-render the bodies of the other twelve.
+              keepMounted={false}
               value={open}
               onChange={(next) =>
                 setAccordionItems((current) => [

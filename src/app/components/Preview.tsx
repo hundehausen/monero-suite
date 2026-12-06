@@ -6,15 +6,14 @@ import { CodeHighlightTabs, Diff } from "@mantine/code-highlight";
 import { FaDocker, FaLinux } from "react-icons/fa";
 import { SiDotenv, SiGnubash } from "react-icons/si";
 import { TbDownload, TbGitCompare, TbX } from "react-icons/tb";
-import type { Compose } from "compose-spec-schema";
-import { stringify } from "yaml";
 import BashPreview from "./BashPreview";
 import EnvPreview from "./EnvPreview";
 import InstallScriptPanel from "./InstallScriptPanel";
 import classes from "./Preview.module.css";
 
 interface PreviewProps {
-  dockerCompose: Compose;
+  /** Already serialized by the caller; the install script uses the same string. */
+  composeYaml: string;
   bashCommands: string;
   envString: string | null;
   hasDefaultDomain: boolean;
@@ -72,7 +71,7 @@ const TabIcon = ({ children }: { children: React.ReactNode }) => (
 );
 
 const Preview = ({
-  dockerCompose,
+  composeYaml,
   bashCommands,
   envString,
   hasDefaultDomain,
@@ -82,7 +81,6 @@ const Preview = ({
 }: PreviewProps) => {
   const [activeTab, setActiveTab] = useState<string | null>("docker-compose");
   const [baseline, setBaseline] = useState<string | null>(null);
-  const composeYaml = stringify(dockerCompose);
 
   return (
     <Card

@@ -226,6 +226,9 @@ export default function InstallScriptPanel({
           value={openPhases}
           onChange={setOpenPhases}
           chevronSize={16}
+          // Highlighting a phase is the most expensive render in the app, so
+          // only the phases the reader opened stay mounted.
+          keepMounted={false}
         >
           {installPhases.map((phase) => (
             <Accordion.Item key={phase.id} value={phase.id}>

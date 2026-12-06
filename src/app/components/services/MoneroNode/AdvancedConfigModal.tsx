@@ -66,7 +66,8 @@ export function AdvancedConfigForm({
         </Badge>
       </Group>
 
-      <Accordion multiple defaultValue={["logging"]}>
+      {/* Collapsed sections unmount, so only the open one re-renders per keystroke. */}
+      <Accordion multiple defaultValue={["logging"]} keepMounted={false}>
         <LoggingSection />
         <StorageSection />
         <NetworkSecuritySection />
