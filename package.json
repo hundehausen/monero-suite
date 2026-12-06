@@ -8,10 +8,16 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:watch": "vitest",
     "test:e2e": "playwright test --config e2e/playwright.config.ts",
+    "test:e2e:ui": "playwright test --config e2e/playwright.config.ts --ui",
     "test:e2e:container": "E2E_RUN_CONTAINER=1 playwright test --config e2e/playwright.config.ts",
     "prepare": "husky"
+  },
+  "engines": {
+    "node": "26.x"
   },
   "dependencies": {
     "@mantine/code-highlight": "9.8.3",

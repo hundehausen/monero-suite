@@ -7,7 +7,7 @@ inputs:
   node-version:
     description: Node.js version passed to actions/setup-node
     required: false
-    default: "24.x"
+    default: "26.x"
   cache-next:
     description: When true, restore/save .next/cache for faster Next.js builds
     required: false
