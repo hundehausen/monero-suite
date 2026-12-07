@@ -129,6 +129,7 @@ const defaultFullConfig = (): FullConfig => ({
     grafanaAdminUser: DEFAULT_GRAFANA_ADMIN_USER,
     grafanaAdminPassword: DEFAULT_GRAFANA_ADMIN_PASSWORD,
     isTraefik: false,
+    acmeEmail: "",
     isTraefikMonerod: false,
     isTraefikStagenet: false,
     isTraefikGrafana: false,

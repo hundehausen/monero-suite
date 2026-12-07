@@ -9,6 +9,8 @@ import {
   p2PoolPayoutAddressSchema,
   envCredentialSchema,
   envCredentialError,
+  acmeEmailSchema,
+  acmeEmailError,
   rpcLoginError,
   joinRpcLogin,
   rpcPasswordError,
@@ -209,6 +211,28 @@ describe("envCredentialSchema", () => {
     expect(rpcLoginError("")).toBeNull();
     expect(rpcLoginError("user:secret")).toBeNull();
     expect(rpcLoginError("nocolon")).toBe("Format: username:password");
+  });
+});
+
+describe("acmeEmailSchema", () => {
+  it("accepts an empty value and ordinary addresses", () => {
+    expect(acmeEmailSchema.safeParse("").success).toBe(true);
+    expect(acmeEmailSchema.safeParse("ops@mydomain.com").success).toBe(true);
+    expect(acmeEmailSchema.safeParse("first.last+tag@sub.mydomain.co.uk").success).toBe(true);
+  });
+
+  it("rejects values that are not addresses or would break the Traefik flag", () => {
+    expect(acmeEmailSchema.safeParse("not an email").success).toBe(false);
+    expect(acmeEmailSchema.safeParse("ops@mydomain").success).toBe(false);
+    expect(acmeEmailSchema.safeParse("ops@my domain.com").success).toBe(false);
+    expect(acmeEmailSchema.safeParse("ops@mydomain.com && rm -rf /").success).toBe(false);
+    expect(acmeEmailSchema.safeParse("ops@mydomain.com\n--api.insecure=true").success).toBe(false);
+  });
+
+  it("acmeEmailError is silent for empty and flags invalid input", () => {
+    expect(acmeEmailError("")).toBeNull();
+    expect(acmeEmailError("ops@mydomain.com")).toBeNull();
+    expect(acmeEmailError("nope")).toBe("Enter a valid email address");
   });
 });
 

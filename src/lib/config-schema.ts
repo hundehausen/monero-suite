@@ -12,6 +12,7 @@ import {
   signedNumericStringSchema,
   rpcLoginSchema,
   envCredentialSchema,
+  acmeEmailSchema,
 } from "@/lib/schemas";
 import {
   getMonerodP2pPortCollisions,
@@ -124,6 +125,7 @@ export const serviceToggleSchema = z.object({
   grafanaAdminUser: envCredentialSchema,
   grafanaAdminPassword: envCredentialSchema,
   isTraefik: z.boolean(),
+  acmeEmail: acmeEmailSchema,
   isTraefikMonerod: z.boolean(),
   isTraefikStagenet: z.boolean(),
   isTraefikGrafana: z.boolean(),

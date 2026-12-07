@@ -12,11 +12,13 @@ import {
   useMoneroPayState,
 } from "@/hooks/services-context";
 import AccordionItemComponent from "./AccordionItemComponent";
+import { acmeEmailError } from "@/lib/schemas";
 
 const TraefikSection = () => {
   const { services } = useServicesContext();
   const {
     isTraefik, setIsTraefik,
+    acmeEmail, setAcmeEmail,
     isTraefikMonerod, setIsTraefikMonerod,
     isTraefikStagenet, setIsTraefikStagenet,
     isTraefikGrafana, setIsTraefikGrafana,
@@ -117,6 +119,13 @@ const TraefikSection = () => {
                 Replace all <strong>example.com</strong> domains below before generating the install command.
               </Alert>
             )}
+            <TextInput
+              label="Let's Encrypt Email (optional)"
+              description="Registered with Let's Encrypt so you get expiry and problem notices. Leave empty to register without a contact address."
+              value={acmeEmail}
+              onChange={(e) => setAcmeEmail(e.currentTarget.value)}
+              error={acmeEmailError(acmeEmail) ?? undefined}
+            />
             {visibleDomainInputs.length > 0 ? (
               visibleDomainInputs.map((input) => (
                 <Stack key={input.checkboxLabel} gap="xs">

@@ -1,9 +1,13 @@
-import { useQueryState, parseAsBoolean } from "nuqs";
+import { useQueryState, parseAsBoolean, parseAsString } from "nuqs";
 
 export const useTraefikService = () => {
   const [isTraefik, setIsTraefik] = useQueryState(
     "isTraefik",
     parseAsBoolean.withDefault(false)
+  );
+  const [acmeEmail, setAcmeEmail] = useQueryState(
+    "acmeEmail",
+    parseAsString.withDefault("")
   );
   const [isTraefikMonerod, setIsTraefikMonerod] = useQueryState(
     "isTraefikMonerod",
@@ -34,6 +38,8 @@ export const useTraefikService = () => {
     stateFunctions: {
       isTraefik,
       setIsTraefik,
+      acmeEmail,
+      setAcmeEmail,
       isTraefikMonerod,
       setIsTraefikMonerod,
       isTraefikStagenet,

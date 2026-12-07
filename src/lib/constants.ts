@@ -2,12 +2,17 @@
 // All network IPs, ports, and image references live here to avoid
 // scattered magic values across service hooks.
 
+// Compose project name. The generated compose file declares it as `name:`,
+// which is what `docker compose` uses unless COMPOSE_PROJECT_NAME overrides it.
+export const COMPOSE_PROJECT_NAME = "monero-suite" as const;
+
 // Actual name of the Compose `default` network. Compose derives it from the
-// project name (`name: monero-suite` in app/utils.ts) unless the network
-// declares its own `name`, so pinning it here keeps the two in sync. Traefik
-// needs the real Docker network name to pick a backend address: without it,
-// a container on several networks gets a randomly chosen one.
-export const DEFAULT_DOCKER_NETWORK_NAME = "monero-suite_default" as const;
+// project name unless the network declares its own `name`, so pinning it here
+// keeps the two in sync. Traefik needs the real Docker network name to pick a
+// backend address: without it, a container on several networks gets a
+// randomly chosen one.
+export const DEFAULT_DOCKER_NETWORK_NAME =
+  `${COMPOSE_PROJECT_NAME}_default` as const;
 
 // Docker network configuration for Tor proxy mode
 export const DOCKER_NETWORK = {

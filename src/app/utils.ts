@@ -1,9 +1,10 @@
 import type { Service } from "@/hooks/use-services";
 import { Compose } from "compose-spec-schema";
 import { SYSTEM_PACKAGE_UPGRADE_BASH } from "@/lib/script-generator";
+import { COMPOSE_PROJECT_NAME } from "@/lib/constants";
 
 const dockerComposeBase: Compose = {
-  name: "monero-suite",
+  name: COMPOSE_PROJECT_NAME,
   services: {},
   volumes: {},
   networks: {}

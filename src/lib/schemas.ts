@@ -223,6 +223,23 @@ export function rpcPasswordError(user: string, password: string): string | null 
     : "Use letters, numbers and _!@#$%^&*()- only";
 }
 
+/**
+ * Optional contact address for the ACME (Let's Encrypt) account. It is
+ * written into a Traefik command flag, so the pattern only allows characters
+ * that cannot break out of the flag or the generated YAML.
+ */
+export const acmeEmailSchema = z
+  .string()
+  .trim()
+  .max(254)
+  .regex(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+$/, "Invalid email address")
+  .or(z.literal(""));
+
+export function acmeEmailError(value: string): string | null {
+  if (value === "") return null;
+  return acmeEmailSchema.validate(value) ? null : "Enter a valid email address";
+}
+
 export function safeParse<T>(
   schema: z.ZodType<T>,
   value: unknown,

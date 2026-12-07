@@ -5,6 +5,7 @@ import type { FullConfig } from "@/lib/config-schema";
 import type { Service } from "@/lib/service-types";
 import { makeFullConfig, type DeepPartial } from "@/lib/make-full-config";
 import {
+  COMPOSE_PROJECT_NAME,
   DEFAULT_DOCKER_NETWORK_NAME,
   DOCKER_IMAGES,
   DOCKER_NETWORK,
@@ -85,6 +86,8 @@ type ContainerSpec = {
   volumes?: string[];
   image?: string;
   security_opt?: string[];
+  read_only?: boolean;
+  tmpfs?: string[];
 };
 
 const cmd = (c: ContainerSpec): string[] =>
@@ -484,6 +487,41 @@ describe("traefik connections", () => {
     );
     expect(traefik.security_opt).toEqual(["no-new-privileges:true"]);
     expect(cmd(traefik)).toContain("--global.checknewversion=false");
+  });
+
+  it("traefik runs on a read-only root filesystem with a writable /tmp", () => {
+    const traefik = services.traefik.code.traefik as ContainerSpec;
+    expect(traefik.read_only).toBe(true);
+    expect(traefik.tmpfs).toEqual(["/tmp"]);
+  });
+
+  it("traefik only publishes containers of this compose project", () => {
+    const traefik = services.traefik.code.traefik as ContainerSpec;
+    expect(cmd(traefik)).toContain(
+      `--providers.docker.constraints=Label(\`com.docker.compose.project\`, \`${COMPOSE_PROJECT_NAME}\`)`
+    );
+    const compose = generateDockerComposeFile(checkedServicesOf(makeConfig()));
+    expect(compose.name).toBe(COMPOSE_PROJECT_NAME);
+  });
+
+  it("registers an ACME email only when one is configured", () => {
+    const withoutEmail = generateAllServices(makeConfig()).traefik.code
+      .traefik as ContainerSpec;
+    expect(cmd(withoutEmail).some((f) => f.includes("acme.email"))).toBe(false);
+
+    const withEmail = generateAllServices(
+      makeConfig({ services: { acmeEmail: "ops@mydomain.com" } })
+    ).traefik.code.traefik as ContainerSpec;
+    expect(cmd(withEmail)).toContain(
+      `--certificatesresolvers.${CERT_RESOLVER_NAME}.acme.email=ops@mydomain.com`
+    );
+  });
+
+  it("drops an invalid ACME email instead of writing it into the command", () => {
+    const traefik = generateAllServices(
+      makeConfig({ services: { acmeEmail: "not an email" } })
+    ).traefik.code.traefik as ContainerSpec;
+    expect(cmd(traefik).some((f) => f.includes("acme.email"))).toBe(false);
   });
 
   it("traefik stays on the v3 major, whose configuration this generator emits", () => {

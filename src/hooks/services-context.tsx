@@ -168,6 +168,7 @@ export function useTraefikState(): TraefikState {
   const { stateFunctions: s } = useServicesContext();
   return {
     isTraefik: s.isTraefik, setIsTraefik: s.setIsTraefik,
+    acmeEmail: s.acmeEmail, setAcmeEmail: s.setAcmeEmail,
     isTraefikMonerod: s.isTraefikMonerod, setIsTraefikMonerod: s.setIsTraefikMonerod,
     isTraefikStagenet: s.isTraefikStagenet, setIsTraefikStagenet: s.setIsTraefikStagenet,
     isTraefikGrafana: s.isTraefikGrafana, setIsTraefikGrafana: s.setIsTraefikGrafana,
