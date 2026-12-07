@@ -48,4 +48,51 @@ describe("createMonitoringService", () => {
     expect(service.env?.GF_SECURITY_ADMIN_USER).toBe("ops");
     expect(service.env?.GF_SECURITY_ADMIN_PASSWORD).toBe("s3cret!");
   });
+
+  it("keeps anonymous dashboards for local-only access", () => {
+    const service = createMonitoringService(
+      makeFullConfig({ services: { isMonitoring: true } })
+    );
+    const grafana = service.code.grafana as {
+      environment: Record<string, string>;
+    };
+
+    expect(service.env?.GF_AUTH_ANONYMOUS_ENABLED).toBe(true);
+    expect(service.env?.GF_AUTH_DISABLE_LOGIN_FORM).toBe(true);
+    expect(grafana.environment.GF_AUTH_ANONYMOUS_ENABLED).toBe(
+      "${GF_AUTH_ANONYMOUS_ENABLED:-true}"
+    );
+    expect(grafana.environment.GF_AUTH_DISABLE_LOGIN_FORM).toBe(
+      "${GF_AUTH_DISABLE_LOGIN_FORM:-true}"
+    );
+  });
+
+  it("requires a Grafana login once Traefik publishes the dashboards", () => {
+    const service = createMonitoringService(
+      makeFullConfig({
+        services: {
+          isMonitoring: true,
+          isTraefik: true,
+          isTraefikGrafana: true,
+          grafanaDomain: "monitor.mydomain.com",
+        },
+      })
+    );
+    const grafana = service.code.grafana as {
+      environment: Record<string, string>;
+    };
+
+    expect(service.env?.GF_AUTH_ANONYMOUS_ENABLED).toBe(false);
+    expect(service.env?.GF_AUTH_DISABLE_LOGIN_FORM).toBe(false);
+    expect(service.env?.GF_AUTH_BASIC_ENABLED).toBe(true);
+    expect(grafana.environment.GF_AUTH_ANONYMOUS_ENABLED).toBe(
+      "${GF_AUTH_ANONYMOUS_ENABLED:-false}"
+    );
+    expect(grafana.environment.GF_AUTH_DISABLE_LOGIN_FORM).toBe(
+      "${GF_AUTH_DISABLE_LOGIN_FORM:-false}"
+    );
+    expect(grafana.environment.GF_AUTH_BASIC_ENABLED).toBe(
+      "${GF_AUTH_BASIC_ENABLED:-true}"
+    );
+  });
 });

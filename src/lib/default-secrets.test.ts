@@ -29,6 +29,34 @@ describe("getDefaultSecretWarnings", () => {
     ).toEqual([]);
   });
 
+  it("names the public exposure when Grafana is published through Traefik", () => {
+    const warnings = getDefaultSecretWarnings(
+      makeFullConfig({
+        services: {
+          isMonitoring: true,
+          isTraefik: true,
+          isTraefikGrafana: true,
+          grafanaDomain: "monitor.mydomain.com",
+        },
+      })
+    );
+    expect(warnings[0]?.message).toMatch(/Traefik/);
+  });
+
+  it("keeps the plain warning for a placeholder domain Traefik never serves", () => {
+    const warnings = getDefaultSecretWarnings(
+      makeFullConfig({
+        services: {
+          isMonitoring: true,
+          isTraefik: true,
+          isTraefikGrafana: true,
+          grafanaDomain: "monitor.example.com",
+        },
+      })
+    );
+    expect(warnings[0]?.message).not.toMatch(/Traefik/);
+  });
+
   it("warns when wallet-rpc is on and the password is still changeme", () => {
     const warnings = getDefaultSecretWarnings(
       makeFullConfig({ services: { isMoneroWalletRpc: true } })

@@ -3,6 +3,7 @@ import {
   DEFAULT_GRAFANA_ADMIN_PASSWORD,
   DEFAULT_WALLET_RPC_PASSWORD,
 } from "@/lib/constants";
+import { isPlaceholderDomain } from "@/lib/docker-helpers";
 
 export type DefaultSecretWarning = {
   path: "services.grafanaAdminPassword" | "services.walletRpcPassword";
@@ -14,6 +15,10 @@ export function getDefaultSecretWarnings(
   config: FullConfig
 ): DefaultSecretWarning[] {
   const warnings: DefaultSecretWarning[] = [];
+  const grafanaExposed =
+    config.services.isTraefik &&
+    config.services.isTraefikGrafana &&
+    !isPlaceholderDomain(config.services.grafanaDomain);
   if (
     config.services.isMonitoring &&
     config.services.grafanaAdminPassword === DEFAULT_GRAFANA_ADMIN_PASSWORD
@@ -21,8 +26,9 @@ export function getDefaultSecretWarnings(
     warnings.push({
       path: "services.grafanaAdminPassword",
       section: "monitoring",
-      message:
-        "Grafana still uses the shipped admin password. Change it in the Monitoring section before deploying.",
+      message: grafanaExposed
+        ? "Grafana is published through Traefik and requires a login, but the admin password is still admin. Change it in the Monitoring section before deploying."
+        : "Grafana still uses the shipped admin password. Change it in the Monitoring section before deploying.",
     });
   }
   if (

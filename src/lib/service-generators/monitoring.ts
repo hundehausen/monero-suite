@@ -14,6 +14,19 @@ export const createMonitoringService = (
   const isTraefik = config.services.isTraefik && config.services.isTraefikGrafana;
   const torProxyMode = config.tor.torProxyMode;
   const { domain, labels } = getTraefikConfig(isTraefik, "monitoring", grafanaDomain, SERVICE_PORTS.grafana.toString(), CERT_RESOLVER_NAME, `localhost:${SERVICE_PORTS.grafana}`);
+  // Behind Traefik the dashboards are reachable from the internet, so
+  // anonymous access is turned off and the login form comes back. Local
+  // access keeps the frictionless read-only dashboards.
+  const grafanaAuthDefaults = {
+    GF_AUTH_ANONYMOUS_ENABLED: !isTraefik,
+    GF_AUTH_BASIC_ENABLED: isTraefik,
+    GF_AUTH_DISABLE_LOGIN_FORM: !isTraefik,
+  } as const;
+  const grafanaAuthEnv = {
+    GF_AUTH_ANONYMOUS_ENABLED: `\${GF_AUTH_ANONYMOUS_ENABLED:-${grafanaAuthDefaults.GF_AUTH_ANONYMOUS_ENABLED}}`,
+    GF_AUTH_BASIC_ENABLED: `\${GF_AUTH_BASIC_ENABLED:-${grafanaAuthDefaults.GF_AUTH_BASIC_ENABLED}}`,
+    GF_AUTH_DISABLE_LOGIN_FORM: `\${GF_AUTH_DISABLE_LOGIN_FORM:-${grafanaAuthDefaults.GF_AUTH_DISABLE_LOGIN_FORM}}`,
+  } as const;
   const torClientNet = getTorClientNetworkConfig(torProxyMode);
   const grafanaHiddenService = config.tor.hsGrafana && isMonitoring;
   const grafanaTorNet = grafanaHiddenService
@@ -33,9 +46,7 @@ export const createMonitoringService = (
     env: {
       GF_USERS_ALLOW_SIGN_UP: false,
       GF_USERS_ALLOW_ORG_CREATE: false,
-      GF_AUTH_ANONYMOUS_ENABLED: true,
-      GF_AUTH_BASIC_ENABLED: false,
-      GF_AUTH_DISABLE_LOGIN_FORM: true,
+      ...grafanaAuthDefaults,
       GF_SECURITY_ADMIN_PASSWORD: config.services.grafanaAdminPassword,
       GF_SECURITY_ADMIN_USER: config.services.grafanaAdminUser,
     },
@@ -111,9 +122,7 @@ export const createMonitoringService = (
           GF_LOG_LEVEL: "${GF_LOG_LEVEL:-error}",
           GF_USERS_ALLOW_SIGN_UP: "${GF_USERS_ALLOW_SIGN_UP:-false}",
           GF_USERS_ALLOW_ORG_CREATE: "${GF_USERS_ALLOW_ORG_CREATE:-false}",
-          GF_AUTH_ANONYMOUS_ENABLED: "${GF_AUTH_ANONYMOUS_ENABLED:-true}",
-          GF_AUTH_BASIC_ENABLED: "${GF_AUTH_BASIC_ENABLED:-false}",
-          GF_AUTH_DISABLE_LOGIN_FORM: "${GF_AUTH_DISABLE_LOGIN_FORM:-true}",
+          ...grafanaAuthEnv,
           GF_SECURITY_ADMIN_PASSWORD: "${GF_SECURITY_ADMIN_PASSWORD:-admin}",
           GF_SECURITY_ADMIN_USER: "${GF_SECURITY_ADMIN_USER:-admin}",
         },

@@ -2,6 +2,13 @@
 // All network IPs, ports, and image references live here to avoid
 // scattered magic values across service hooks.
 
+// Actual name of the Compose `default` network. Compose derives it from the
+// project name (`name: monero-suite` in app/utils.ts) unless the network
+// declares its own `name`, so pinning it here keeps the two in sync. Traefik
+// needs the real Docker network name to pick a backend address: without it,
+// a container on several networks gets a randomly chosen one.
+export const DEFAULT_DOCKER_NETWORK_NAME = "monero-suite_default" as const;
+
 // Docker network configuration for Tor proxy mode
 export const DOCKER_NETWORK = {
   name: "tor-proxy",
@@ -89,12 +96,15 @@ export const MONEROD_BAN_LIST_PATH = "/home/monero/ban_list.txt" as const;
 // Docker image references.
 // Using :latest tags is intentional — users often run Watchtower for
 // automatic updates, and pinned versions would require manual bumps.
+// Traefik is the exception: it is pinned to the v3 major because a major
+// upgrade changes the configuration format and would break a generated
+// stack on the next Watchtower pull. Minor updates still flow.
 export const DOCKER_IMAGES = {
   monerod: "ghcr.io/sethforprivacy/simple-monerod:latest",
   moneroWalletRpc: "ghcr.io/sethforprivacy/simple-monero-wallet-rpc:latest",
   p2pool: "ghcr.io/sethforprivacy/p2pool:latest",
   tor: "ghcr.io/hundehausen/tor-hidden-service:latest",
-  traefik: "traefik:latest",
+  traefik: "traefik:v3",
   grafana: "grafana/grafana:latest",
   prometheus: "prom/prometheus:latest",
   monerodExporter: "lalanza808/exporter:1.0.0",

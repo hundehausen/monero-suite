@@ -5,6 +5,7 @@ import type { FullConfig } from "@/lib/config-schema";
 import type { Service } from "@/lib/service-types";
 import { makeFullConfig, type DeepPartial } from "@/lib/make-full-config";
 import {
+  DEFAULT_DOCKER_NETWORK_NAME,
   DOCKER_IMAGES,
   DOCKER_NETWORK,
   MONEROD_PORTS,
@@ -83,6 +84,7 @@ type ContainerSpec = {
   healthcheck?: { test?: string | string[] };
   volumes?: string[];
   image?: string;
+  security_opt?: string[];
 };
 
 const cmd = (c: ContainerSpec): string[] =>
@@ -462,6 +464,32 @@ describe("traefik connections", () => {
     const traefik = services.traefik.code.traefik as ContainerSpec;
     expect(traefik.ports).toEqual(expect.arrayContaining(["80:80", "443:443"]));
     expect(cmd(traefik)).toContain("--entrypoints.websecure.address=:443");
+  });
+
+  it("traefik routes over the network the compose file actually names", () => {
+    const traefik = services.traefik.code.traefik as ContainerSpec;
+    expect(cmd(traefik)).toContain(
+      `--providers.docker.network=${DEFAULT_DOCKER_NETWORK_NAME}`
+    );
+    const compose = generateDockerComposeFile(checkedServicesOf(makeConfig()));
+    expect(compose.networks?.default).toEqual({
+      name: DEFAULT_DOCKER_NETWORK_NAME,
+    });
+  });
+
+  it("traefik hardens the container: read-only socket, no new privileges, no version check", () => {
+    const traefik = services.traefik.code.traefik as ContainerSpec;
+    expect(traefik.volumes).toContain(
+      "/var/run/docker.sock:/var/run/docker.sock:ro"
+    );
+    expect(traefik.security_opt).toEqual(["no-new-privileges:true"]);
+    expect(cmd(traefik)).toContain("--global.checknewversion=false");
+  });
+
+  it("traefik stays on the v3 major, whose configuration this generator emits", () => {
+    const traefik = services.traefik.code.traefik as ContainerSpec;
+    expect(traefik.image).toBe(DOCKER_IMAGES.traefik);
+    expect(DOCKER_IMAGES.traefik).toMatch(/^traefik:v3$/);
   });
 
   it("every service's traefik loadbalancer port matches a port the service serves", () => {
