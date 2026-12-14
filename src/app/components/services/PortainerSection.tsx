@@ -2,7 +2,7 @@
 
 import { Text } from "@mantine/core";
 import { useServicesContext, usePortainerState } from "@/hooks/services-context";
-import AccordionItemComponent from "./AccordionItemComponent";
+import ServiceCard from "./ServiceCard";
 
 const PortainerSection = () => {
   const { services } = useServicesContext();
@@ -12,7 +12,7 @@ const PortainerSection = () => {
   } = usePortainerState();
 
   return (
-    <AccordionItemComponent
+    <ServiceCard
       value="portainer"
       title="Portainer"
       checked={isPortainer}
@@ -20,7 +20,7 @@ const PortainerSection = () => {
       toggleLabel="Portainer"
     >
       <Text size="sm">{services["portainer"].description}</Text>
-    </AccordionItemComponent>
+    </ServiceCard>
   );
 };
 

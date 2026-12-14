@@ -2,7 +2,7 @@
 
 import { Anchor, Text, Code, Stack } from "@mantine/core";
 import { useServicesContext, useMoneroLwsState } from "@/hooks/services-context";
-import AccordionItemComponent from "./AccordionItemComponent";
+import ServiceCard from "./ServiceCard";
 
 const MoneroLwsSection = () => {
   const { services } = useServicesContext();
@@ -18,7 +18,7 @@ const MoneroLwsSection = () => {
   if (!service) return null;
 
   return (
-    <AccordionItemComponent
+    <ServiceCard
       value="monero-lws"
       checked={isMoneroLws}
       onToggle={setIsMoneroLws}
@@ -46,7 +46,7 @@ const MoneroLwsSection = () => {
           </Stack>
         </>
       )}
-    </AccordionItemComponent>
+    </ServiceCard>
   );
 };
 

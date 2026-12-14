@@ -46,8 +46,8 @@ Supported distros: Debian/Ubuntu and derivatives (Mint, Pop!_OS, Raspberry Pi OS
 
 1. Go to [monerosuite.org](https://monerosuite.org)
 2. Select and configure the services you want
-3. Click **Generate Install Script** and review the full script with the preview button
-4. Copy the generated command and run it on your server
+3. Keep **Install script** selected and click **Review & install** to review the script
+4. Click **Generate Install Command** and run the command on your server, or download `install.sh` and run `bash install.sh` locally on the server
 
 The command is `curl … | bash`. If you are not root, sudo may prompt on the terminal; that is expected. The script installs Docker if needed, configures your firewall, and starts all selected services. Generated configs are deleted from our servers within 24 hours.
 
@@ -56,8 +56,9 @@ The command is `curl … | bash`. If you are not root, sudo may prompt on the te
 If you prefer to handle Docker yourself:
 
 1. Go to [monerosuite.org](https://monerosuite.org) and configure your services
-2. Download the generated `docker-compose.yml` (and `.env` if applicable)
-3. Run it:
+2. Select **Manual** and click **Get manual files**
+3. Click **Download ZIP** and extract it on your server. It includes `docker-compose.yml`, `setup.sh` and `.env` when needed.
+4. In that folder, run the commands in the **Bash** tab or download `setup.sh` and run `bash setup.sh`. The commands include service-specific setup and start your stack with:
 
 ```bash
 docker compose up -d

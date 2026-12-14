@@ -11,7 +11,7 @@ import {
   useMoneroLwsState,
   useMoneroPayState,
 } from "@/hooks/services-context";
-import AccordionItemComponent from "./AccordionItemComponent";
+import ServiceCard from "./ServiceCard";
 import { acmeEmailError } from "@/lib/schemas";
 
 const TraefikSection = () => {
@@ -100,7 +100,7 @@ const TraefikSection = () => {
   const hasDefaultDomain = visibleDomainInputs.some((d) => d.isEnabled && d.value.includes("example.com"));
 
   return (
-    <AccordionItemComponent
+    <ServiceCard
       value="traefik"
       title="Traefik Reverse Proxy"
       checked={isTraefik}
@@ -160,7 +160,7 @@ const TraefikSection = () => {
           </>
         )}
       </Stack>
-    </AccordionItemComponent>
+    </ServiceCard>
   );
 };
 

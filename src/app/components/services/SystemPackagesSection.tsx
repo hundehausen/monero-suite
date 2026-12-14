@@ -20,7 +20,7 @@ const SystemPackagesSection = () => {
           checked={upgradeSystemPackages}
           label="Upgrade existing packages during install"
           labelPosition="left"
-          size="lg"
+          size="sm"
           onChange={(event) =>
             setUpgradeSystemPackages(event.currentTarget.checked)
           }

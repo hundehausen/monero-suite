@@ -24,11 +24,8 @@ const DarkModeToggle = () => {
       aria-label="Toggle dark mode"
       title="Toggle dark mode"
     >
-      {colorScheme === "dark" ? (
-        <FiSun size={20} className={spinning ? classes.spin : undefined} />
-      ) : (
-        <FiMoon size={20} className={spinning ? classes.spin : undefined} />
-      )}
+      <FiSun size={20} className={`${classes.sun} ${spinning ? classes.spin : ""}`} />
+      <FiMoon size={20} className={`${classes.moon} ${spinning ? classes.spin : ""}`} />
     </ActionIcon>
   );
 };

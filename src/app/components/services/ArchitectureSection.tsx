@@ -1,51 +1,20 @@
-"use client";
-
+import { LuCpu, LuMicrochip } from "react-icons/lu";
 import { architectures } from "@/hooks/use-services";
-import { Radio, Stack } from "@mantine/core";
 import { useArchitectureState } from "@/hooks/services-context";
-import AccordionItemComponent from "./AccordionItemComponent";
-import SelectableOptionCard from "./SelectableOptionCard";
+import NodeChoice from "./SelectableOptionCard";
 
-const ArchitectureSection = () => {
+export default function ArchitectureSection() {
   const { architecture, setArchitecture } = useArchitectureState();
-
   return (
-    <AccordionItemComponent
-      value="architecture"
-      title="CPU Architecture"
-    >
-      <Radio.Group
-        value={architecture}
-        onChange={(value) => {
-          if (
-            value === architectures.linuxAmd ||
-            value === architectures.linuxArm
-          ) {
-            setArchitecture(value);
-          }
-        }}
-        label="Server processor"
-        description="Choose your Docker host's CPU architecture. On Linux, run uname -m to check which option you need."
-      >
-        <Stack gap="xs" mt="xs">
-          <SelectableOptionCard
-            value={architectures.linuxAmd}
-            title="Intel / AMD"
-            badge="AMD64"
-            description="For most PCs and VPS instances. Choose this when uname -m reports x86_64 or amd64."
-            selected={architecture === architectures.linuxAmd}
-          />
-          <SelectableOptionCard
-            value={architectures.linuxArm}
-            title="ARM64"
-            badge="ARM devices"
-            description="For ARM-based servers and devices such as a Raspberry Pi running a 64-bit OS. Choose this when uname -m reports aarch64 or arm64."
-            selected={architecture === architectures.linuxArm}
-          />
-        </Stack>
-      </Radio.Group>
-    </AccordionItemComponent>
+    <NodeChoice
+      label="CPU architecture"
+      hint="On Linux, run uname -m to check your server's processor."
+      value={architecture}
+      onChange={(value) => setArchitecture(value === architectures.linuxArm ? architectures.linuxArm : architectures.linuxAmd)}
+      options={[
+        { value: architectures.linuxAmd, label: "Intel / AMD", icon: LuCpu, description: "Most PCs and VPS hosts. Choose this if uname reports x86_64 or amd64." },
+        { value: architectures.linuxArm, label: "ARM64", icon: LuMicrochip, description: "ARM servers and 64-bit Raspberry Pi systems. Choose this if uname reports aarch64 or arm64." },
+      ]}
+    />
   );
-};
-
-export default ArchitectureSection;
+}

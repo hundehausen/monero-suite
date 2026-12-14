@@ -2,7 +2,8 @@
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { Accordion, MantineProvider } from "@mantine/core";
+import { MantineProvider } from "@mantine/core";
+import { ServiceEditorProvider } from "./ServiceCard";
 import TorSection from "./TorSection";
 
 Object.defineProperty(window, "matchMedia", {
@@ -67,7 +68,7 @@ const renderSection = () =>
     createElement(
       MantineProvider,
       null,
-      createElement(Accordion, { defaultValue: "tor" }, createElement(TorSection))
+      createElement(ServiceEditorProvider, null, createElement(TorSection))
     )
   );
 
@@ -81,7 +82,6 @@ describe("TorSection", () => {
   it("switches back on with the last proxy mode after the section unmounted", () => {
     torState.torProxyMode = "full";
     const { unmount } = renderSection();
-    // Collapsing the accordion row unmounts the section body.
     unmount();
 
     torState.torProxyMode = "none";

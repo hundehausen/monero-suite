@@ -2,14 +2,14 @@
 
 import { Alert, Text } from "@mantine/core";
 import { useServicesContext, useMoneroPayState } from "@/hooks/services-context";
-import AccordionItemComponent from "./AccordionItemComponent";
+import ServiceCard from "./ServiceCard";
 
 const MoneroPaySection = () => {
   const { services } = useServicesContext();
   const { isMoneroPay, setIsMoneroPay } = useMoneroPayState();
 
   return (
-    <AccordionItemComponent
+    <ServiceCard
       value="moneropay"
       checked={isMoneroPay}
       onToggle={setIsMoneroPay}
@@ -31,7 +31,7 @@ const MoneroPaySection = () => {
           </Alert>
         </>
       )}
-    </AccordionItemComponent>
+    </ServiceCard>
   );
 };
 

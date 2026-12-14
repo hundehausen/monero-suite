@@ -2,7 +2,7 @@
 
 import { Anchor, Text, Badge } from "@mantine/core";
 import { useServicesContext, useCuprateState } from "@/hooks/services-context";
-import AccordionItemComponent from "./AccordionItemComponent";
+import ServiceCard from "./ServiceCard";
 
 const CuprateSection = () => {
   const { services } = useServicesContext();
@@ -12,7 +12,7 @@ const CuprateSection = () => {
   } = useCuprateState();
 
   return (
-    <AccordionItemComponent
+    <ServiceCard
       value="cuprate-node"
       checked={isCuprateEnabled}
       onToggle={setIsCuprateEnabled}
@@ -38,7 +38,7 @@ const CuprateSection = () => {
           monero-wallet-rpc.
         </Text>
       )}
-    </AccordionItemComponent>
+    </ServiceCard>
   );
 };
 

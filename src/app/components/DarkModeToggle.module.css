@@ -10,3 +10,8 @@
 .spin {
   animation: spin-icon 0.4s ease forwards;
 }
+
+[data-mantine-color-scheme="light"] .sun,
+[data-mantine-color-scheme="dark"] .moon {
+  display: none;
+}

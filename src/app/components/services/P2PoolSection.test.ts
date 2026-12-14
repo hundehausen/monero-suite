@@ -2,7 +2,8 @@
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { Accordion, MantineProvider } from "@mantine/core";
+import { MantineProvider } from "@mantine/core";
+import { ServiceEditorProvider } from "./ServiceCard";
 import P2PoolSection from "./P2PoolSection";
 
 Object.defineProperty(window, "matchMedia", {
@@ -68,10 +69,10 @@ const renderSection = () =>
   render(
     createElement(
       MantineProvider,
-      null,
+      { env: "test" },
       createElement(
-        Accordion,
-        { defaultValue: "p2pool" },
+        ServiceEditorProvider,
+        null,
         createElement(P2PoolSection)
       )
     )
@@ -89,6 +90,7 @@ describe("P2PoolSection", () => {
   it("lists the P2Pool networks as radios once P2Pool is on", () => {
     p2poolState.p2PoolMode = "mini";
     renderSection();
+    fireEvent.click(screen.getByRole("button", { name: "P2Pool" }));
 
     expect(screen.getByRole("radio", { name: /P2Pool nano/i })).toBeTruthy();
     expect(screen.getByRole("radio", { name: /P2Pool mini/i })).toBeTruthy();
@@ -99,13 +101,14 @@ describe("P2PoolSection", () => {
     renderSection();
 
     expect(screen.queryByRole("radio", { name: /P2Pool mini/i })).toBeNull();
-    expect(screen.getByText(/use the switch above/i)).toBeTruthy();
+    expect(screen.getByRole("switch", { name: "Enable P2Pool" })).toHaveProperty("checked", false);
   });
 
   it("hides the public-stratum toggle on a local/NAT host", () => {
     p2poolState.p2PoolMode = "mini";
     networkModeState.networkMode = "local";
     renderSection();
+    fireEvent.click(screen.getByRole("button", { name: "P2Pool" }));
 
     expect(
       screen.queryByRole("checkbox", { name: /Allow external miners/i })
@@ -116,6 +119,7 @@ describe("P2PoolSection", () => {
     p2poolState.p2PoolMode = "mini";
     networkModeState.networkMode = "exposed";
     renderSection();
+    fireEvent.click(screen.getByRole("button", { name: "P2Pool" }));
 
     expect(
       screen.getByRole("checkbox", { name: /Allow external miners/i })
@@ -125,7 +129,6 @@ describe("P2PoolSection", () => {
   it("switches back on with the last network after the section unmounted", () => {
     p2poolState.p2PoolMode = "nano";
     const { unmount } = renderSection();
-    // Collapsing the accordion row unmounts the section body.
     unmount();
 
     p2poolState.p2PoolMode = "none";

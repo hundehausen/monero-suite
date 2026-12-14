@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { strFromU8, unzipSync } from "fflate";
 
 const e2eDir = path.join(__dirname);
 const artifactsDir = path.join(e2eDir, "artifacts");
@@ -51,11 +52,10 @@ test.describe("install artifact e2e", () => {
     test.setTimeout(120_000);
 
     await page.goto(CANNED_URL);
-    await expect(
-      page.getByRole("tab", { name: /Docker Compose/i }),
-    ).toBeVisible({ timeout: 30_000 });
+    await page.getByRole("button", { name: "Review & install" }).click();
+    await expect(page.getByRole("tab", { name: /Install script/i })).toHaveAttribute("aria-selected", "true");
 
-    // Default tab is docker-compose — download compose file.
+    await page.getByRole("tab", { name: /Docker Compose/i }).click();
     const composeDownloadPromise = page.waitForEvent("download");
     await page
       .getByRole("button", { name: "Download docker-compose.yml" })
@@ -63,6 +63,25 @@ test.describe("install artifact e2e", () => {
     const composeDownload = await composeDownloadPromise;
     const composePath = path.join(artifactsDir, "docker-compose.yml");
     await composeDownload.saveAs(composePath);
+
+    const zipDownload = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Download ZIP" }).click();
+    const bundle = unzipSync(fs.readFileSync(await (await zipDownload).path()));
+    expect(strFromU8(bundle["docker-compose.yml"])).toBe(fs.readFileSync(composePath, "utf8"));
+    for (const filename of [".env", "setup.sh"]) {
+      const manualDownload = page.waitForEvent("download");
+      await page.getByRole("button", { name: `Download ${filename}` }).click();
+      const manualFile = await manualDownload;
+      const contents = fs.readFileSync(await manualFile.path(), "utf8");
+      expect(strFromU8(bundle[filename])).toBe(contents);
+      if (filename === ".env") {
+        expect(contents).toContain("GF_SECURITY_ADMIN_USER");
+      } else {
+        expect(contents).toContain("monitoring/grafana");
+        expect(contents).toContain("docker compose up -d");
+        expect(spawnSync("bash", ["-n"], { input: contents }).status).toBe(0);
+      }
+    }
 
     // Install script lives on its own tab.
     await page.getByRole("tab", { name: /Install Script/i }).click();

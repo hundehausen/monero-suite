@@ -45,10 +45,11 @@ curl -fsSL -o cuprate/Cuprated.toml https://raw.githubusercontent.com/hundehause
 
 export const SYSTEM_PACKAGE_UPGRADE_BASH = `
 # Upgrade existing system packages
-# Debian/Ubuntu
-${APT_UPGRADE_ENV} ${APT_UPGRADE_BIN}
-# Fedora, CentOS Stream, Rocky, AlmaLinux, RHEL
-${DNF_UPGRADE_BIN}`;
+if command -v apt-get >/dev/null; then
+  ${APT_UPGRADE_ENV} ${APT_UPGRADE_BIN}
+elif command -v dnf >/dev/null; then
+  ${DNF_UPGRADE_BIN}
+fi`;
 
 function getSpinnerMessage(cmd: string, fallback: string): string {
   // Extract filepath from curl -o <path> for a meaningful message

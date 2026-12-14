@@ -5,7 +5,7 @@ import { TorProxyMode, torProxyModes } from "@/hooks/use-services";
 import { Alert, Checkbox, Code, SegmentedControl, Text, Stack, Divider } from "@mantine/core";
 import { useServicesContext, useTorState, useNetworkModeState, useMonerodState } from "@/hooks/services-context";
 import ExplainingLabel from "../ExplainingLabel";
-import AccordionItemComponent from "./AccordionItemComponent";
+import ServiceCard from "./ServiceCard";
 
 const PROXY_LABELS: Record<TorProxyMode, string> = {
   none: "",
@@ -13,8 +13,7 @@ const PROXY_LABELS: Record<TorProxyMode, string> = {
   full: "Full",
 };
 
-// Module scope, not a ref: the section unmounts while its accordion row is
-// collapsed, and the row switch still has to remember the last proxy mode.
+// Filtering the catalog unmounts cards. Preserve the last proxy mode across searches.
 let lastProxyMode: TorProxyMode = torProxyModes.txonly;
 
 const TorSection = () => {
@@ -88,7 +87,7 @@ const TorSection = () => {
     .join(" · ");
 
   return (
-    <AccordionItemComponent
+    <ServiceCard
       value="tor"
       title="Tor Proxy & Tor Hidden Services"
       checked={isTorOn}
@@ -255,7 +254,7 @@ const TorSection = () => {
           </div>
         </Stack>
       )}
-    </AccordionItemComponent>
+    </ServiceCard>
   );
 };
 

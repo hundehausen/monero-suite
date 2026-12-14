@@ -1,35 +1,50 @@
-/* The card is a button, so Mantine leaves it with no hover state at all and
-   the inline selected colours it used to carry could not react to hover. Drive
-   both states from variables instead. */
-.card[data-with-border] {
-  --card-border: var(--mantine-color-default-border);
-  --card-bg: transparent;
-
-  border-color: var(--card-border);
-  background-color: var(--card-bg);
-  transition:
-    border-color 120ms ease,
-    background-color 120ms ease;
+.label, .info, .card {
+  display: flex;
+  align-items: center;
 }
-
-.card[data-with-border]:hover {
-  --card-border: var(--mantine-color-dark-3);
-  --card-bg: var(--mantine-color-default-hover);
+.label {
+  margin-bottom: 7px;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--secondary);
 }
-
-:where([data-mantine-color-scheme="light"]) .card[data-with-border]:hover {
-  --card-border: var(--mantine-color-gray-5);
+.info {
+  width: 26px;
+  height: 22px;
+  justify-content: center;
+  color: var(--muted);
 }
-
-.card[data-with-border][data-checked] {
-  --card-border: var(--mantine-primary-color-filled);
-  --card-bg: var(--mantine-primary-color-light);
+.info:hover { color: var(--accent); }
+.help { font-size: 14px; }
+.help p + p { margin-top: 9px; }
+.options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 3px;
+  padding: 4px;
+  background: var(--wash);
+  border: 1px solid var(--border);
+  border-radius: 10px;
 }
-
-.card[data-with-border][data-checked]:hover {
-  --card-bg: color-mix(
-    in srgb,
-    var(--mantine-primary-color-filled) 30%,
-    var(--mantine-primary-color-light)
-  );
+.options .card {
+  font-size: 14px;
+  font-weight: 550;
+  min-height: 36px;
+  padding-inline: 3px;
+  text-align: center;
+  gap: 8px;
+  color: var(--muted);
+  border-radius: 7px;
+  background: transparent;
+  justify-content: center;
+}
+.card:hover { color: var(--ink); }
+.card[data-checked] {
+  background: var(--active);
+  color: var(--ink);
+  box-shadow: 0 1px 3px #0002, inset 0 0 0 1px #ffffff0a;
+}
+.card[data-checked] svg { color: var(--accent); }
+@media (max-width: 1100px) {
+  .options .card { font-size: 13px; gap: 5px; }
 }

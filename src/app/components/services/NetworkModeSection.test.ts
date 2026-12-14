@@ -2,7 +2,7 @@
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { Accordion, MantineProvider } from "@mantine/core";
+import { MantineProvider } from "@mantine/core";
 import NetworkModeSection from "./NetworkModeSection";
 
 Object.defineProperty(window, "matchMedia", {
@@ -43,11 +43,7 @@ const renderSection = () =>
     createElement(
       MantineProvider,
       null,
-      createElement(
-        Accordion,
-        { defaultValue: "exposed" },
-        createElement(NetworkModeSection)
-      )
+      createElement(NetworkModeSection)
     )
   );
 
@@ -58,19 +54,20 @@ describe("NetworkModeSection", () => {
     networkModeState.setNetworkMode.mockReset();
   });
 
-  it("shows NAT and VPS option cards with the current selection", () => {
+  it("shows the current selection and explains network exposure", async () => {
     renderSection();
 
     const localCard = screen.getByRole("radio", {
-      name: /Local network \(NAT\) Home setup/,
+      name: /Local network/,
     });
     const exposedCard = screen.getByRole("radio", {
-      name: /VPS \/ public server Directly exposed/,
+      name: /VPS/,
     });
 
     expect(localCard.getAttribute("aria-checked")).toBe("true");
     expect(exposedCard.getAttribute("aria-checked")).toBe("false");
-    expect(screen.getByText(/Service ports stay on localhost/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /About host location/ }));
+    expect(await screen.findByText(/Service ports stay on localhost/)).toBeTruthy();
     expect(screen.getByText(/Service ports can be reachable publicly/)).toBeTruthy();
   });
 
@@ -79,7 +76,7 @@ describe("NetworkModeSection", () => {
 
     fireEvent.click(
       screen.getByRole("radio", {
-        name: /VPS \/ public server Directly exposed/,
+        name: /VPS/,
       })
     );
 
@@ -92,7 +89,7 @@ describe("NetworkModeSection", () => {
 
     fireEvent.click(
       screen.getByRole("radio", {
-        name: /Local network \(NAT\) Home setup/,
+        name: /Local network/,
       })
     );
 

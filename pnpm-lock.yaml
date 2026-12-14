@@ -200,9 +200,6 @@ importers:
       '@mantine/notifications':
         specifier: 9.9.0
         version: 9.9.0(@mantine/core@9.9.0(@mantine/hooks@9.9.0(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@9.9.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@mantine/spotlight':
-        specifier: 9.9.0
-        version: 9.9.0(@mantine/core@9.9.0(@mantine/hooks@9.9.0(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@9.9.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@vercel/blob':
         specifier: 2.9.0
         version: 2.9.0
@@ -212,6 +209,9 @@ importers:
       date-fns:
         specifier: 4.4.0
         version: 4.4.0
+      fflate:
+        specifier: 0.8.4
+        version: 0.8.4
       highlight.js:
         specifier: 11.12.0
         version: 11.12.0
@@ -760,14 +760,6 @@ packages:
 
   '@mantine/notifications@9.9.0':
     resolution: {integrity: sha512-EthsOpylqz8wK5RthOONI76vzVMaWN/WY8hUqQ7ddTKY9v4oNuhfcMR2As//CqAV8gC5jYQWa7L99F2jyImnOQ==}
-    peerDependencies:
-      '@mantine/core': 9.9.0
-      '@mantine/hooks': 9.9.0
-      react: ^19.2.0
-      react-dom: ^19.2.0
-
-  '@mantine/spotlight@9.9.0':
-    resolution: {integrity: sha512-uYuqZ20yJgoIFx81/+VpYBGxps94djMbtAbMPZxVqsZoS0n+mqzfixmRGkRqB2eG+hRBZNVBep2EAS7iW3+8gg==}
     peerDependencies:
       '@mantine/core': 9.9.0
       '@mantine/hooks': 9.9.0
@@ -1830,6 +1822,9 @@ packages:
     peerDependenciesMeta:
       picomatch:
         optional: true
+
+  fflate@0.8.4:
+    resolution: {integrity: sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==}
 
   file-entry-cache@11.1.5:
     resolution: {integrity: sha512-+PFTHITI08JIGhnNpGNI8T8inUpgZfk3GNEqfT9R2zZV2iFXg3CvqzSl/uEhs7TSGujYRELEANyDvS8Fj7+S7Q==}
@@ -3680,14 +3675,6 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
       react-transition-group: 4.4.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
 
-  '@mantine/spotlight@9.9.0(@mantine/core@9.9.0(@mantine/hooks@9.9.0(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@9.9.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
-    dependencies:
-      '@mantine/core': 9.9.0(@mantine/hooks@9.9.0(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@mantine/hooks': 9.9.0(react@19.3.1)
-      '@mantine/store': 9.9.0(react@19.3.1)
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-
   '@mantine/store@9.9.0(react@19.3.1)':
     dependencies:
       react: 19.3.1
@@ -4790,6 +4777,8 @@ snapshots:
   fdir@6.5.0(picomatch@4.0.7):
     optionalDependencies:
       picomatch: 4.0.7
+
+  fflate@0.8.4: {}
 
   file-entry-cache@11.1.5:
     dependencies:

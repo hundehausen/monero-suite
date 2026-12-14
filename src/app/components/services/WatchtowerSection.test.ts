@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
-import { Accordion, MantineProvider } from "@mantine/core";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { MantineProvider } from "@mantine/core";
+import { ServiceEditorProvider } from "./ServiceCard";
 import WatchtowerSection from "./WatchtowerSection";
 
 Object.defineProperty(window, "matchMedia", {
@@ -54,10 +55,10 @@ const renderSection = () =>
   render(
     createElement(
       MantineProvider,
-      null,
+      { env: "test" },
       createElement(
-        Accordion,
-        { defaultValue: "watchtower" },
+        ServiceEditorProvider,
+        null,
         createElement(WatchtowerSection)
       )
     )
@@ -82,6 +83,7 @@ describe("WatchtowerSection", () => {
   it("shows frequency and cooldown options when Watchtower is on", () => {
     watchtowerState.isWatchtower = true;
     renderSection();
+    fireEvent.click(screen.getByRole("button", { name: "Watchtower" }));
 
     expect(screen.getByText("Update frequency")).toBeTruthy();
     expect(screen.getByRole("radio", { name: "Hourly" })).toBeTruthy();

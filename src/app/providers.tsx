@@ -18,8 +18,15 @@ const customTheme = createTheme({
   // Mantine defaults every button to the arrow cursor; clickable controls
   // should show a pointer.
   cursorType: "pointer",
+  fontFamily: "var(--font-sans), sans-serif",
+  headings: { fontFamily: "var(--font-sans), sans-serif" },
+  defaultRadius: "md",
   primaryColor: "monero-orange",
   colors: {
+    dark: [
+      "#e6e7ef", "#c5c6d3", "#a3a6b8", "#626779", "#424654",
+      "#303441", "#212430", "#191c26", "#12141d", "#0c0e15",
+    ],
     "monero-orange": [
       "#fff1e2",
       "#ffe2cc",

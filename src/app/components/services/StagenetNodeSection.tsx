@@ -9,7 +9,7 @@ import {
 } from "@mantine/core";
 
 import { useServicesContext, useStagenetState } from "@/hooks/services-context";
-import AccordionItemComponent from "./AccordionItemComponent";
+import ServiceCard from "./ServiceCard";
 
 const StagenetNodeSection = () => {
   const { services } = useServicesContext();
@@ -32,7 +32,7 @@ const StagenetNodeSection = () => {
   };
 
   return (
-    <AccordionItemComponent
+    <ServiceCard
       value="stagenet-node"
       title="Monero Stagenet Node"
       checked={isStagenetNode}
@@ -88,7 +88,7 @@ const StagenetNodeSection = () => {
           )}
         </>
       )}
-    </AccordionItemComponent>
+    </ServiceCard>
   );
 };
 

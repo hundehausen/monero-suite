@@ -86,13 +86,11 @@ export default function InstallScriptPanel({
   const blockReason = blockers.join(" ");
 
   return (
-    <Stack gap="md" p="md">
+    <Stack gap="md" pt="md">
       <Text size="sm" c="dimmed">
-        Every command is visible below — review it before running. Supported
-        distros: Debian/Ubuntu and derivatives (Mint, Pop!_OS, Raspberry Pi
-        OS), Fedora, CentOS Stream, Rocky Linux, AlmaLinux, and RHEL. Image
-        pulls print live progress. If you are not root, the script may ask for
-        your sudo password on the terminal.
+        The installer sets up Docker if needed and starts your stack on Debian,
+        Ubuntu, Raspberry Pi OS, Mint, Pop!_OS, Fedora, CentOS Stream, Rocky Linux,
+        AlmaLinux or RHEL. It may ask for your sudo password.
       </Text>
 
       {blockers.map((reason) => (
@@ -104,7 +102,7 @@ export default function InstallScriptPanel({
       <Card withBorder padding="md" radius="md">
         <Stack gap="sm">
           <Group justify="space-between" align="center" wrap="wrap" gap="sm">
-            <Text fw={600}>Run the installer</Text>
+            <Text fw={600}>Run on your server</Text>
             <Switch
               checked={verboseCommand}
               onChange={(event) =>
@@ -114,6 +112,11 @@ export default function InstallScriptPanel({
               size="sm"
             />
           </Group>
+          <Text size="sm" c="dimmed">
+            Generate a command to paste into your terminal, or download the script
+            and run <code>bash install.sh</code>. Generating a command uploads your
+            configuration, including credentials, for up to 24 hours. Downloads stay local.
+          </Text>
           <Group gap="sm" wrap="wrap">
             <Tooltip
               label={
@@ -144,13 +147,13 @@ export default function InstallScriptPanel({
               </Button>
             </Tooltip>
           </Group>
-          <TextInput
-            placeholder="Press Generate Install Command"
+          {commandToCopy && <TextInput
             label="Paste this into your terminal:"
-            value={commandToCopy ?? ""}
-            disabled={!commandToCopy}
+            value={commandToCopy}
+            readOnly
+            onFocus={(event) => event.currentTarget.select()}
             rightSection={
-              <CopyButton value={commandToCopy ?? ""} timeout={2000}>
+              <CopyButton value={commandToCopy} timeout={2000}>
                 {({ copied, copy }) => (
                   <Tooltip
                     label={copied ? "Copied" : "Copy"}
@@ -158,6 +161,7 @@ export default function InstallScriptPanel({
                     position="right"
                   >
                     <ActionIcon
+                      aria-label={copied ? "Copied" : "Copy install command"}
                       color={copied ? "teal" : "gray"}
                       variant="subtle"
                       onClick={copy}
@@ -172,7 +176,7 @@ export default function InstallScriptPanel({
                 )}
               </CopyButton>
             }
-          />
+          />}
         </Stack>
       </Card>
 

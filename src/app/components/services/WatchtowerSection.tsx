@@ -8,7 +8,7 @@ import {
   type WatchtowerCooldownDelay,
 } from "@/hooks/use-services";
 import { useServicesContext, useWatchtowerState } from "@/hooks/services-context";
-import AccordionItemComponent from "./AccordionItemComponent";
+import ServiceCard from "./ServiceCard";
 
 const isWatchtowerUpdateFrequency = (
   value: string
@@ -38,7 +38,7 @@ const WatchtowerSection = () => {
   } = useWatchtowerState();
 
   return (
-    <AccordionItemComponent
+    <ServiceCard
       value="watchtower"
       title="Watchtower"
       checked={isWatchtower}
@@ -92,7 +92,7 @@ const WatchtowerSection = () => {
           />
         </>
       )}
-    </AccordionItemComponent>
+    </ServiceCard>
   );
 };
 

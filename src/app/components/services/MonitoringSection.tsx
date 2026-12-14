@@ -4,7 +4,7 @@ import { Alert, Stack, Text, TextInput } from "@mantine/core";
 import { useServicesContext, useMonitoringState } from "@/hooks/services-context";
 import { DEFAULT_GRAFANA_ADMIN_PASSWORD } from "@/lib/constants";
 import { envCredentialError } from "@/lib/schemas";
-import AccordionItemComponent from "./AccordionItemComponent";
+import ServiceCard from "./ServiceCard";
 import ExplainingLabel from "../ExplainingLabel";
 import SecretInput from "../SecretInput";
 
@@ -20,7 +20,7 @@ const MonitoringSection = () => {
   } = useMonitoringState();
 
   return (
-    <AccordionItemComponent
+    <ServiceCard
       value="monitoring"
       title="Monitoring"
       checked={isMonitoring}
@@ -56,7 +56,7 @@ const MonitoringSection = () => {
           )}
         </Stack>
       )}
-    </AccordionItemComponent>
+    </ServiceCard>
   );
 };
 

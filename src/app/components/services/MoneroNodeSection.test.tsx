@@ -2,7 +2,7 @@
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { Accordion, MantineProvider } from "@mantine/core";
+import { MantineProvider } from "@mantine/core";
 import MoneroNodeSection from "./MoneroNodeSection";
 
 Object.defineProperty(window, "matchMedia", {
@@ -37,19 +37,7 @@ const state = {
 };
 
 vi.mock("@/hooks/services-context", () => ({
-  useServicesContext: () => ({
-    services: {
-      monerod: { description: "Validate and relay Monero transactions." },
-    },
-  }),
   useMonerodState: () => state,
-}));
-
-vi.mock("../section-focus", () => ({
-  useSectionFocus: () => ({
-    advancedOpened: false,
-    toggleAdvanced: vi.fn(),
-  }),
 }));
 
 const renderSection = () =>
@@ -57,11 +45,7 @@ const renderSection = () =>
     createElement(
       MantineProvider,
       null,
-      createElement(
-        Accordion,
-        { defaultValue: "mainnet-node" },
-        createElement(MoneroNodeSection)
-      )
+      createElement(MoneroNodeSection)
     )
   );
 
@@ -74,29 +58,29 @@ describe("MoneroNodeSection", () => {
     state.setIsPrunedNode.mockReset();
   });
 
-  it("shows the selected options and their disk requirements", () => {
+  it("shows the selected options and their disk requirements", async () => {
     renderSection();
 
     expect(
-      screen.getByRole("radio", { name: /Public Supports network/ }).getAttribute(
+      screen.getByRole("radio", { name: /Public/ }).getAttribute(
         "aria-checked"
       )
     ).toBe("true");
     expect(
-      screen.getByRole("radio", { name: /Full node Complete history/ }).getAttribute(
+      screen.getByRole("radio", { name: /Full node/ }).getAttribute(
         "aria-checked"
       )
     ).toBe("true");
-    expect(screen.queryByText("Recommended")).toBeNull();
-    expect(screen.getByText(/about 285 GB of disk/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /About storage mode/ }));
+    expect(await screen.findByText(/about 285 GB of disk/)).toBeTruthy();
     expect(screen.getByText(/about 113 GB of disk/)).toBeTruthy();
   });
 
   it("forwards private and pruned selections to their state setters", () => {
     renderSection();
 
-    fireEvent.click(screen.getByRole("radio", { name: /Private Personal use/ }));
-    fireEvent.click(screen.getByRole("radio", { name: /Pruned node/ }));
+    fireEvent.click(screen.getByRole("radio", { name: /Private/ }));
+    fireEvent.click(screen.getByRole("radio", { name: /Pruned/ }));
 
     expect(state.setIsMoneroPublicNode).toHaveBeenCalledWith(false);
     expect(state.setIsPrunedNode).toHaveBeenCalledWith(true);
@@ -107,9 +91,9 @@ describe("MoneroNodeSection", () => {
     state.isPrunedNode = true;
     renderSection();
 
-    fireEvent.click(screen.getByRole("radio", { name: /Public Supports network/ }));
+    fireEvent.click(screen.getByRole("radio", { name: /Public/ }));
     fireEvent.click(
-      screen.getByRole("radio", { name: /Full node Complete history/ })
+      screen.getByRole("radio", { name: /Full node/ })
     );
 
     expect(state.setIsMoneroPublicNode).toHaveBeenCalledWith(true);

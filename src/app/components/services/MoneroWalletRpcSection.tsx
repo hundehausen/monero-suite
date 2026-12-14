@@ -4,7 +4,7 @@ import { Alert, Stack, Text, TextInput } from "@mantine/core";
 import { useServicesContext, useMoneroWalletRpcState } from "@/hooks/services-context";
 import { DEFAULT_WALLET_RPC_PASSWORD } from "@/lib/constants";
 import { envCredentialError } from "@/lib/schemas";
-import AccordionItemComponent from "./AccordionItemComponent";
+import ServiceCard from "./ServiceCard";
 import ExplainingLabel from "../ExplainingLabel";
 import SecretInput from "../SecretInput";
 
@@ -20,12 +20,13 @@ const MoneroWalletRpcSection = () => {
   } = useMoneroWalletRpcState();
 
   return (
-    <AccordionItemComponent
+    <ServiceCard
       value="monero-wallet-rpc"
       title="Monero Wallet RPC"
       checked={isMoneroWalletRpc}
       onToggle={setIsMoneroWalletRpc}
       toggleLabel="Monero Wallet RPC"
+      requiredBy={services.moneropay?.checked === true ? "MoneroPay" : undefined}
     >
       <Text size="sm">{services["monero-wallet-rpc"].description}</Text>
       {isMoneroWalletRpc && (
@@ -56,7 +57,7 @@ const MoneroWalletRpcSection = () => {
           )}
         </Stack>
       )}
-    </AccordionItemComponent>
+    </ServiceCard>
   );
 };
 

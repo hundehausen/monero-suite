@@ -3,7 +3,7 @@
 import { Alert, Anchor, Badge, Checkbox, Switch, Text } from "@mantine/core";
 import { useServicesContext, useFcmpStressnetState } from "@/hooks/services-context";
 import { MONEROD_FCMP_STRESSNET_PORTS } from "@/lib/constants";
-import AccordionItemComponent from "./AccordionItemComponent";
+import ServiceCard from "./ServiceCard";
 
 const FcmpStressnetSection = () => {
   const { services } = useServicesContext();
@@ -17,7 +17,7 @@ const FcmpStressnetSection = () => {
   } = useFcmpStressnetState();
 
   return (
-    <AccordionItemComponent
+    <ServiceCard
       value="fcmp-stressnet-node"
       checked={isFcmpStressnet}
       onToggle={setIsFcmpStressnet}
@@ -69,7 +69,7 @@ const FcmpStressnetSection = () => {
           </Text>
         </>
       )}
-    </AccordionItemComponent>
+    </ServiceCard>
   );
 };
 

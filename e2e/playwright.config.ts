@@ -3,6 +3,7 @@ import path from "node:path";
 
 /** Repo root (parent of this e2e/ directory). */
 const repoRoot = path.join(__dirname, "..");
+const localUrl = `http://localhost:${process.env.PORT ?? 3000}`;
 
 export default defineConfig({
   testDir: __dirname,
@@ -14,7 +15,7 @@ export default defineConfig({
   reporter: process.env.CI ? [["list"], ["github"]] : "list",
   outputDir: path.join(__dirname, "test-results"),
   use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000",
+    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? localUrl,
     trace: "on-first-retry",
     ...devices["Desktop Chrome"],
   },
@@ -27,7 +28,7 @@ export default defineConfig({
   webServer: {
     command: "pnpm start",
     cwd: repoRoot,
-    url: "http://localhost:3000",
+    url: localUrl,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

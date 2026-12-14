@@ -15,7 +15,7 @@ import {
 } from "@mantine/core";
 import { useServicesContext, useP2PoolState, useXmrigState, useArchitectureState, useNetworkModeState } from "@/hooks/services-context";
 import ExplainingLabel from "../ExplainingLabel";
-import AccordionItemComponent from "./AccordionItemComponent";
+import ServiceCard from "./ServiceCard";
 import { MONERO_ADDRESS_BASE58, MONERO_PRIMARY_ADDRESS_PREFIX } from "@/lib/schemas";
 
 const isP2PoolMode = (value: string): value is P2PoolMode =>
@@ -31,8 +31,7 @@ const MODE_LABELS: Record<P2PoolMode, string> = {
   full: "Full",
 };
 
-// Module scope, not a ref: the section unmounts while its accordion row is
-// collapsed, and the row switch still has to remember the last network.
+// Filtering the catalog unmounts cards. Preserve the last network across searches.
 let lastMode: P2PoolMode = p2poolModes.mini;
 
 const P2PoolSection = () => {
@@ -52,8 +51,6 @@ const P2PoolSection = () => {
   const { networkMode } = useNetworkModeState();
   const isExposed = networkMode === networkModes.exposed;
 
-  // The row switch turns P2Pool on and off; remember which network was in use
-  // so switching back on does not silently change it.
   useEffect(() => {
     if (p2PoolMode !== p2poolModes.none) lastMode = p2PoolMode;
   }, [p2PoolMode]);
@@ -70,7 +67,7 @@ const P2PoolSection = () => {
   };
 
   return (
-    <AccordionItemComponent
+    <ServiceCard
       value="p2pool"
       title="P2Pool"
       checked={p2PoolMode !== p2poolModes.none}
@@ -205,7 +202,7 @@ const P2PoolSection = () => {
           )}
         </>
       )}
-    </AccordionItemComponent>
+    </ServiceCard>
   );
 };
 

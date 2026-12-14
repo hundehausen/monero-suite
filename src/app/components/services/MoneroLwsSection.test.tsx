@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
-import { Accordion, MantineProvider } from "@mantine/core";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { MantineProvider } from "@mantine/core";
+import { ServiceEditorProvider } from "./ServiceCard";
 import MoneroLwsSection from "./MoneroLwsSection";
 
 Object.defineProperty(window, "matchMedia", {
@@ -47,10 +48,10 @@ const renderSection = () =>
   render(
     createElement(
       MantineProvider,
-      null,
+      { env: "test" },
       createElement(
-        Accordion,
-        { defaultValue: "monero-lws" },
+        ServiceEditorProvider,
+        null,
         createElement(MoneroLwsSection)
       )
     )
@@ -74,10 +75,11 @@ describe("MoneroLwsSection", () => {
   it("shows the switch and description when the service is available", () => {
     services["monero-lws"] = { description: "Scan view keys on your own node." };
     renderSection();
+    fireEvent.click(screen.getByRole("button", { name: "Light Wallet Server" }));
 
     expect(screen.getByText("Scan view keys on your own node.")).toBeTruthy();
     expect(
-      screen.getByRole("switch", { name: "Enable monero-lws" })
+      screen.getByRole("switch", { name: "Include Light Wallet Server in your stack" })
     ).toBeTruthy();
   });
 });

@@ -1,10 +1,157 @@
-/* Secondary text carries the explanations, so it has to stay readable.
-   Mantine ships dark-2 (#828282) on a #242424 body in dark mode, about 4:1,
-   and gray-6 on white in light mode, about 3.3:1. */
 :root[data-mantine-color-scheme="dark"] {
-  --mantine-color-dimmed: var(--mantine-color-gray-4);
+  --page: #0e1017;
+  --header: #11131c;
+  --panel: #181b25;
+  --wash: #10121a;
+  --active: #2c3040;
+  --border: #2b2f3c;
+  --control-border: #383d4e;
+  --ink: #f5f5fa;
+  --secondary: #d3d5e0;
+  --muted: #a1a6bb;
+  --accent: #ff904d;
+  --success: #62d6ab;
+  --mantine-color-dimmed: var(--muted);
 }
-
 :root[data-mantine-color-scheme="light"] {
-  --mantine-color-dimmed: var(--mantine-color-gray-7);
+  --page: #f5f6fa;
+  --header: #fff;
+  --panel: #fff;
+  --wash: #eff0f6;
+  --active: #fff;
+  --border: #dfe1ea;
+  --control-border: #cdd1dd;
+  --ink: #171926;
+  --secondary: #35384c;
+  --muted: #60677f;
+  --accent: #b94500;
+  --success: #147852;
+  --mantine-color-dimmed: var(--muted);
+}
+body {
+  background: var(--page);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p { margin: 0; }
+h2 {
+  font-size: 21px;
+  line-height: 1.3;
+  letter-spacing: -.035em;
+  font-weight: 700;
+}
+:where(button) {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+button, a {
+  transition: background-color .16s ease, color .16s ease, border-color .16s ease;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.wrap {
+  width: min(1160px, 91%);
+  margin-inline: auto;
+}
+.hero {
+  background-color: #11121f;
+  background-image: url('/dusk.png');
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+  display: flex;
+  align-items: center;
+  min-height: clamp(200px, 16.25vw, 270px);
+  color: #fafaff;
+  border-bottom: 1px solid var(--border);
+}
+.hero h1 {
+  font-weight: 740;
+  font-size: clamp(36px, 3.25vw, 50px);
+  letter-spacing: -.052em;
+  line-height: 1.13;
+}
+.hero h1 span { color: #ff853e; }
+.hero p {
+  color: #c4c6d6;
+  margin-top: 14px;
+  font-size: 17px;
+  line-height: 1.55;
+  max-width: min(470px, 46vw);
+  text-wrap: balance;
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.text-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  min-height: 32px;
+}
+.text-action:hover { color: var(--ink); }
+.loading { padding-block: 36px; color: var(--muted); }
+.mantine-Modal-content, .mantine-Modal-header, .mantine-Popover-dropdown {
+  background: var(--panel);
+  color: var(--ink);
+}
+.mantine-Modal-content { border: 1px solid var(--border); }
+.mantine-Modal-title { font-weight: 680; font-size: 20px; letter-spacing: -.025em; }
+.mantine-Button-root:not([data-variant], :disabled) {
+  color: #171119;
+  background: #ff853d;
+}
+.mantine-Button-root:not([data-variant], :disabled):hover { background: #ff9858; }
+@media (min-width: 1662px) {
+  .hero { background-size: 1662px 270px; }
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    height: 270px;
+    pointer-events: none;
+    background: linear-gradient(90deg, #11121f calc(50% - 831px), transparent calc(50% - 685px) calc(50% + 685px), #11121f calc(50% + 831px));
+  }
+}
+@media (max-width: 1020px) {
+  .hero { background-size: auto 100%; background-position: 54% center; }
+  .hero p { font-size: 16px; }
+}
+@media (min-width: 901px) and (max-width: 1661px) and (max-height: 790px) {
+  .hero { min-height: 182px; background-size: cover; }
+}
+@media (max-width: 800px) {
+  .hero { background-size: auto 100%; background-position: 65% center; min-height: 178px; }
+  .hero h1 { font-size: 31px; }
+  .hero p { font-size: 15px; max-width: 50%; }
+}
+@media (max-width: 650px) {
+  .wrap { width: calc(100% - 32px); }
+  .hero {
+    background-image: linear-gradient(180deg, #11121f 0%, #11121ff5 31%, transparent 64%), url('/dusk.png');
+    background-position: center, 92% bottom;
+    background-size: cover, auto 156px;
+    min-height: 258px;
+    align-items: start;
+    padding-block: 27px 127px;
+  }
+  .hero h1 { font-size: clamp(26px, 7.6vw, 34px); }
+  .hero p { margin-top: 9px; max-width: 400px; line-height: 1.45; }
+  h2 { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
 }

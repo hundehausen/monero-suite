@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
-import { Accordion, MantineProvider } from "@mantine/core";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { MantineProvider } from "@mantine/core";
+import { ServiceEditorProvider } from "./ServiceCard";
 import MoneroWalletRpcSection from "./MoneroWalletRpcSection";
 
 Object.defineProperty(window, "matchMedia", {
@@ -54,10 +55,10 @@ const renderSection = () =>
   render(
     createElement(
       MantineProvider,
-      null,
+      { env: "test" },
       createElement(
-        Accordion,
-        { defaultValue: "monero-wallet-rpc" },
+        ServiceEditorProvider,
+        null,
         createElement(MoneroWalletRpcSection)
       )
     )
@@ -82,6 +83,7 @@ describe("MoneroWalletRpcSection", () => {
     walletRpcState.isMoneroWalletRpc = true;
     walletRpcState.walletRpcPassword = "changeme";
     renderSection();
+    fireEvent.click(screen.getByRole("button", { name: "Monero Wallet RPC" }));
 
     const password = document.querySelector('input[type="password"]');
     expect(password).toBeInstanceOf(HTMLInputElement);

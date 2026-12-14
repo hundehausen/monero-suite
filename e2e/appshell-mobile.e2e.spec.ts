@@ -1,49 +1,34 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("appshell mobile consume layout", () => {
-  test("phone shows compose first and keeps the form in a drawer", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/");
+test("phone can switch to manual install from the stack bar", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.getByRole("radio", { name: "Pruned" })).toBeVisible();
+  await page.getByRole("radio", { name: "Full node" }).click();
+  await page.getByRole("button", { name: "Your stack (1)" }).click();
+  await expect(page.getByText("~285 GB")).toBeInViewport();
+  await page.getByRole("button", { name: "Manual", exact: true }).click();
+  await page.getByRole("button", { name: "Get manual files" }).click();
+  await expect(page.getByRole("tab", { name: "Docker Compose" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("button", { name: "Download docker-compose.yml" })).toBeEnabled();
+  await page.getByRole("tab", { name: "Bash" }).click();
+  await expect(page.getByRole("tabpanel", { name: "Bash" })).toContainText("docker compose up -d");
+  await expect(page.locator("body")).toHaveJSProperty("scrollWidth", 390);
+});
 
-    await expect(
-      page.getByRole("button", { name: "Download docker-compose.yml" })
-    ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "CPU Architecture" })
-    ).toHaveCount(0);
-    await expect(page.getByRole("separator")).toHaveCount(0);
-
-    await page.getByRole("button", { name: "Configure services" }).click();
-    const services = page.getByRole("dialog", { name: "Configure services" });
-    await expect(services).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "CPU Architecture" })
-    ).toBeVisible();
-
-    await services.getByRole("button", { name: "Close" }).click();
-    await expect(services).toBeHidden();
-
-    await page.getByRole("button", { name: "Links" }).click();
-    await expect(page.getByRole("menuitem", { name: "GitHub" })).toBeVisible();
-  });
-
-  test("desktop keeps the two-column playground and has no burger", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1280, height: 720 });
-    await page.goto("/");
-
-    await expect(
-      page.getByRole("button", { name: "Configure services" })
-    ).toHaveCount(0);
-    await expect(
-      page.getByRole("button", { name: "CPU Architecture" })
-    ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Download docker-compose.yml" })
-    ).toBeVisible();
-    await expect(page.getByRole("separator")).toBeVisible();
-  });
+test("search, dependencies and the default installer work together", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("textbox", { name: "Search services" }).fill("payments");
+  await page.getByRole("switch", { name: "Enable MoneroPay" }).click();
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  const stack = page.getByRole("complementary");
+  await expect(stack.getByRole("button", { name: "Configure Monero Wallet RPC" })).toBeVisible();
+  await stack.getByRole("button", { name: "Configure Monero Wallet RPC" }).click();
+  await expect(page.getByRole("switch", { name: "Include Monero Wallet RPC in your stack" })).toBeDisabled();
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await page.getByRole("button", { name: "Review & install" }).click();
+  await expect(page.getByRole("tab", { name: "Install script" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("button", { name: "Download install.sh" })).toBeEnabled();
 });

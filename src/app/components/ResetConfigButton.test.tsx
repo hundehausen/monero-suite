@@ -55,13 +55,8 @@ const storageKey = (name: string) => `${SECRET_STORAGE_PREFIX}${name}`;
 const renderButton = () =>
   render(createElement(MantineProvider, null, createElement(ResetConfigButton)));
 
-// jsdom does not apply the breakpoint CSS, so both the desktop button and the
-// mobile icon are in the DOM. The modal mounts inside an animation frame, so
-// wait for its title.
 const clickTrigger = async () => {
-  screen
-    .getAllByRole("button", { name: "Reset to defaults" })
-    .forEach(fireEvent.click);
+  fireEvent.click(screen.getByRole("button", { name: "Reset to defaults" }));
   await screen.findByText("Reset to defaults?");
 };
 

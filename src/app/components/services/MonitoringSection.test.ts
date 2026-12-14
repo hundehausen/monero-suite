@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
-import { Accordion, MantineProvider } from "@mantine/core";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { MantineProvider } from "@mantine/core";
+import { ServiceEditorProvider } from "./ServiceCard";
 import MonitoringSection from "./MonitoringSection";
 
 Object.defineProperty(window, "matchMedia", {
@@ -56,10 +57,10 @@ const renderSection = () =>
   render(
     createElement(
       MantineProvider,
-      null,
+      { env: "test" },
       createElement(
-        Accordion,
-        { defaultValue: "monitoring" },
+        ServiceEditorProvider,
+        null,
         createElement(MonitoringSection)
       )
     )
@@ -85,6 +86,7 @@ describe("MonitoringSection", () => {
     monitoringState.isMonitoring = true;
     monitoringState.grafanaAdminPassword = "admin";
     renderSection();
+    fireEvent.click(screen.getByRole("button", { name: "Monitoring" }));
 
     const password = document.querySelector('input[type="password"]');
     expect(password).toBeInstanceOf(HTMLInputElement);
@@ -98,6 +100,7 @@ describe("MonitoringSection", () => {
     monitoringState.isMonitoring = true;
     monitoringState.grafanaAdminPassword = "not-admin";
     renderSection();
+    fireEvent.click(screen.getByRole("button", { name: "Monitoring" }));
 
     expect(screen.queryByText("Shipped default password")).toBeNull();
   });

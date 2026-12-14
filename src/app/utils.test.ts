@@ -45,8 +45,10 @@ describe("generateBashPreview system packages", () => {
       (service) => service.checked !== false && service.checked !== "none"
     );
 
-  it("is empty when the upgrade is off and no service has bash", () => {
-    expect(generateBashPreview(checked(), false)).toBe("");
+  it("starts the stack even if no service has setup commands", () => {
+    const preview = generateBashPreview(checked(), false);
+    expect(preview).toContain("docker compose up -d");
+    expect(preview).not.toContain("upgrade");
     expect(generateBashScriptFile(checked())).toBe("");
   });
 
@@ -79,5 +81,7 @@ describe("generateBashPreview system packages", () => {
     expect(preview.indexOf("Upgrade existing system packages")).toBeLessThan(
       preview.indexOf("Set up monitoring configuration")
     );
+    expect(preview).toContain('INSTALL_DIR="$PWD"');
+    expect(preview.indexOf('cd "$INSTALL_DIR"')).toBeLessThan(preview.indexOf("docker compose up"));
   });
 });

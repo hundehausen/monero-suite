@@ -1,42 +1,16 @@
-.card {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.fill {
-  height: 100%;
-}
-
 .tabs {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
-
-/* Mantine wraps the list by default; keep that so the actions drop to their
-   own row in a narrow pane instead of scrolling out of reach. */
-.tabList {
-  flex-shrink: 0;
-  row-gap: 0;
+.list {
+  position: sticky;
+  top: 60px;
+  background: var(--panel);
+  z-index: 2;
 }
-
-.toolbar {
-  display: flex;
-  align-items: center;
-  margin-inline-start: auto;
-  padding-inline: var(--mantine-spacing-xs);
-  /* Mantine tabs grow to fill the list; keep the actions at their natural size. */
-  flex: 0 0 auto;
-}
-
-.panel {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-}
-
-.code {
-  border-radius: 0;
+.list button { font-weight: 550; }
+.list button[aria-selected="true"] { color: var(--accent); }
+@media (max-width: 550px) {
+  .list button { padding-inline: 8px; font-size: 13px; flex: auto; }
+  .list :global(.mantine-Tabs-tabSection) { display: none; }
 }

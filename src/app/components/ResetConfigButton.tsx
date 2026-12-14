@@ -2,52 +2,29 @@
 
 import { useState } from "react";
 import {
-  ActionIcon,
-  Box,
   Button,
   Group,
   Modal,
   Text,
-  Tooltip,
 } from "@mantine/core";
-import { TbReload } from "react-icons/tb";
+import { LuRotateCcw } from "react-icons/lu";
 import { useResetConfig } from "@/hooks/use-reset-config";
 
-const ResetConfigButton = () => {
+const ResetConfigButton = ({ onReset }: { onReset?: () => void }) => {
   const [opened, setOpened] = useState(false);
   const resetConfig = useResetConfig();
 
   const handleConfirm = () => {
     setOpened(false);
     resetConfig();
+    onReset?.();
   };
 
   return (
     <>
-      <Box visibleFrom="md">
-        <Button
-          variant="subtle"
-          color="gray"
-          size="compact-md"
-          leftSection={<TbReload size={16} />}
-          onClick={() => setOpened(true)}
-        >
-          Reset to defaults
-        </Button>
-      </Box>
-      <Box hiddenFrom="md">
-        <Tooltip label="Reset to defaults" position="bottom-end" withArrow>
-          <ActionIcon
-            variant="subtle"
-            color="gray"
-            size="lg"
-            aria-label="Reset to defaults"
-            onClick={() => setOpened(true)}
-          >
-            <TbReload size={20} />
-          </ActionIcon>
-        </Tooltip>
-      </Box>
+      <button className="text-action" aria-label="Reset to defaults" onClick={() => setOpened(true)}>
+        <LuRotateCcw size={14} /> Reset
+      </button>
       <Modal
         opened={opened}
         onClose={() => setOpened(false)}
@@ -63,7 +40,7 @@ const ResetConfigButton = () => {
           <Button variant="default" onClick={() => setOpened(false)}>
             Cancel
           </Button>
-          <Button color="red" onClick={handleConfirm}>
+          <Button color="red" variant="filled" onClick={handleConfirm}>
             Reset
           </Button>
         </Group>
