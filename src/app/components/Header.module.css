@@ -44,7 +44,7 @@
 @media (max-width: 600px) {
   .bar { min-height: 60px; }
   .brand { font-size: 18px; gap: 8px; }
-  .brand svg { width: 29px; }
+  .brand img { width: 36px; height: auto; }
   .link span, .link svg:last-child { display: none; }
   .links { gap: 15px; }
   .link { min-width: 24px; justify-content: center; }

@@ -1,4 +1,5 @@
 import { Menu } from "@mantine/core";
+import Image from "next/image";
 import { FaGithub } from "react-icons/fa";
 import { LuArrowUpRight, LuBookOpen, LuChevronDown } from "react-icons/lu";
 import DarkModeToggle from "./DarkModeToggle";
@@ -20,7 +21,10 @@ export default function Header() {
   return (
     <header className={styles.header}>
       <div className={`wrap ${styles.bar}`}>
-        <div className={styles.brand}><MoneroMark />Monero Suite</div>
+        <div className={styles.brand}>
+          <Image src="/monero-suite-logo-small.png" alt="" width={44} height={44} loading="eager" />
+          Monero Suite
+        </div>
         <nav className={styles.links} aria-label="Resources">
           <Menu shadow="lg" width={230} position="bottom-end">
             <Menu.Target>
