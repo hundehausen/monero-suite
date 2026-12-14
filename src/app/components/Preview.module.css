@@ -11,6 +11,6 @@
 .list button { font-weight: 550; }
 .list button[aria-selected="true"] { color: var(--accent); }
 @media (max-width: 550px) {
-  .list button { padding-inline: 8px; font-size: 13px; flex: auto; }
+  .list button { padding-inline: 4px; min-height: 42px; font-size: 13px; flex: auto; }
   .list :global(.mantine-Tabs-tabSection) { display: none; }
 }

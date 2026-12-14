@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const isDev = process.env.NODE_ENV === "development";
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   // next dev only serves HTTP. Browsers on another machine use the LAN IP as
   // origin; without this, /_next chunks and HMR return 403.
   ...(isDev

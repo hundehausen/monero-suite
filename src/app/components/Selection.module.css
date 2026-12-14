@@ -38,7 +38,7 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px 20px;
+  gap: 10px 12px;
   border-top: 1px solid var(--border);
   margin-top: 18px;
   padding-top: 15px;
@@ -49,12 +49,17 @@
 .firewall label { font-weight: 550; }
 .firewall p { margin-top: 3px; font-size: 13px; color: var(--muted); }
 .firewall select {
-  background: var(--wash);
+  appearance: none;
+  background: var(--wash) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23888fa5' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center;
   border: 1px solid var(--control-border);
   border-radius: 9px;
   color: var(--ink);
   font: inherit;
-  padding: 9px;
+  padding: 9px 34px 9px 12px;
+  cursor: pointer;
+}
+@media (forced-colors: active) {
+  .firewall select { appearance: auto; background-image: none; padding-right: 12px; }
 }
 .firewall select:focus-visible { outline: 2px solid var(--accent); }
 .services { margin-top: 32px; }
@@ -111,6 +116,7 @@
   .node { padding: 15px; }
 }
 @media (max-width: 364px) {
+  .core { display: none; }
   .services .row { flex-wrap: wrap; }
   .search { flex: 1; }
   .search input { width: 100%; }

@@ -152,6 +152,9 @@ button, a {
   .hero p { margin-top: 9px; max-width: 400px; line-height: 1.45; }
   h2 { font-size: 19px; }
 }
+@media (max-width: 364px) {
+  .hero { padding-bottom: 147px; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
 }
