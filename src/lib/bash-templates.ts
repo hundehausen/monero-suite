@@ -710,16 +710,6 @@ ufw_port_allowed() {
     return 1
 }
 
-ufw_allow_docker_forward() {
-    local ufw_default="/etc/default/ufw"
-    [ -f "\$ufw_default" ] || return 0
-    if grep -Eq '^DEFAULT_FORWARD_POLICY="ACCEPT"' "\$ufw_default"; then
-        return 0
-    fi
-    echo -e "\${GRAY}Setting DEFAULT_FORWARD_POLICY=ACCEPT in \$ufw_default (Docker published ports)\${NC}"
-    $SUDO sed -i -E 's/^DEFAULT_FORWARD_POLICY=.*/DEFAULT_FORWARD_POLICY="ACCEPT"/' "\$ufw_default"
-}
-
 firewalld_is_running() {
     $SUDO firewall-cmd --state 2>/dev/null | grep -qx running
 }
@@ -762,11 +752,6 @@ setup_firewall_ufw() {
         echo -e "\${GRAY}Allowing port \$port\${NC}"
         fw_cmd ufw allow "\$port" || warn_firewall "Failed to allow \$port in ufw"
     done
-
-    if ! ufw_allow_docker_forward; then
-        skip_firewall "Failed to configure ufw forwarding for Docker"
-        return 0
-    fi
 
     if [ "\$ufw_was_active" = true ]; then
         if [ "\${#FIREWALL_WARNINGS[@]}" -eq 0 ]; then
@@ -949,6 +934,7 @@ trap 'stop_sudo_keepalive' EXIT
 
 NETWORK_MODE="\${NETWORK_MODE_PLACEHOLDER}"
 INSTALL_SERVICES=\${INSTALL_SERVICES_PLACEHOLDER}
+CONFIGURE_FIREWALL="\${CONFIGURE_FIREWALL_PLACEHOLDER}"
 FIREWALL_PORTS="\${FIREWALL_PORTS_PLACEHOLDER}"
 UPGRADE_SYSTEM_PACKAGES="\${UPGRADE_SYSTEM_PACKAGES_PLACEHOLDER}"
 HAS_HIDDEN_SERVICES="\${HAS_HIDDEN_SERVICES_PLACEHOLDER}"
@@ -1044,8 +1030,8 @@ MONERO_ENV_EOF
 
 export const COMPLETION_TEMPLATE = `
 
-    # Configure firewall if in exposed mode
-    if [ "$NETWORK_MODE" = "exposed" ] && [ -n "\${FIREWALL_PORTS:-}" ]; then
+    # Configure firewall
+    if [ "$CONFIGURE_FIREWALL" = "true" ]; then
         setup_firewall $FIREWALL_PORTS
     fi
 

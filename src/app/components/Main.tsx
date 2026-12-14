@@ -148,11 +148,11 @@ export default function Main() {
       generateScriptSummary(
         checkedServices,
         envString,
-        isExposed,
+        installHints.configureFirewall,
         firewallPorts,
         upgradeSystemPackages
       ),
-    [checkedServices, envString, isExposed, firewallPorts, upgradeSystemPackages]
+    [checkedServices, envString, installHints, firewallPorts, upgradeSystemPackages]
   );
 
   const {
@@ -182,7 +182,7 @@ export default function Main() {
   return (
     <ServiceEditorProvider>
       <div className={`wrap ${classes.builder}`}>
-        <Selection openAdvanced={openAdvanced} />
+        <Selection openAdvanced={openAdvanced} firewallPorts={firewallPorts} />
         <StackSummary
           selected={selected}
           containerCount={Object.keys(dockerCompose.services ?? {}).length}

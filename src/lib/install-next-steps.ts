@@ -1,4 +1,5 @@
 import type { FullConfig } from "./config-schema";
+import { shouldConfigureFirewall } from "./firewall";
 import { isPlaceholderDomain } from "./docker-helpers";
 import { getDefaultSecretWarnings } from "./default-secrets";
 import {
@@ -22,6 +23,7 @@ export type AccessLine = {
 };
 
 export type InstallScriptHints = {
+  configureFirewall: boolean;
   accessLines: AccessLine[];
   secretWarnings: string[];
   blockchainPath: string;
@@ -30,8 +32,9 @@ export type InstallScriptHints = {
   offlineMode: boolean;
 };
 
-export function emptyInstallScriptHints(): InstallScriptHints {
+export function emptyInstallScriptHints(configureFirewall = false): InstallScriptHints {
   return {
+    configureFirewall,
     accessLines: [],
     secretWarnings: [],
     blockchainPath: "",
@@ -212,6 +215,7 @@ export function installScriptHintsFromConfig(
     isPrunedNode: config.monerod.isPrunedNode,
     hasHiddenServices: anyHiddenService(config.tor, config.p2pool.p2PoolMode),
     offlineMode: config.monerod.offlineMode,
+    configureFirewall: shouldConfigureFirewall(config),
   };
 }
 

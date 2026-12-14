@@ -2,6 +2,7 @@ import { useRef, useState, useSyncExternalStore } from "react";
 import { useHotkeys } from "@mantine/hooks";
 import { LuSearch, LuSlidersHorizontal, LuX } from "react-icons/lu";
 import { useServicesContext } from "@/hooks/services-context";
+import { shouldConfigureFirewall } from "@/lib/firewall";
 import {
   ArchitectureSection,
   NetworkModeSection,
@@ -42,7 +43,39 @@ const sections = {
 const subscribe = () => () => {};
 const shortcut = () => /Mac/i.test(navigator.platform) ? "⌘ K" : "Ctrl K";
 
-export default function Selection({ openAdvanced }: { openAdvanced: () => void }) {
+function FirewallSettings({ ports }: { ports: string }) {
+  const { config, stateFunctions } = useServicesContext();
+  const enabled = shouldConfigureFirewall(config);
+  return (
+    <div className={classes.firewall}>
+      <div>
+        <label htmlFor="firewall-mode">Host firewall setup</label>
+        <p id="firewall-details" aria-live="polite">
+          {enabled
+            ? `The install script adds rules for SSH${ports ? ` and ${ports}` : " only"}. It skips setup if it cannot confirm the SSH port.`
+            : "The install script leaves your firewall unchanged. Docker still publishes the selected ports."}
+        </p>
+      </div>
+      <select
+        id="firewall-mode"
+        aria-describedby="firewall-details"
+        value={config.firewallMode}
+        onChange={(event) => {
+          const mode = event.currentTarget.value;
+          if (mode === "auto" || mode === "on" || mode === "off") {
+            stateFunctions.setFirewallMode(mode);
+          }
+        }}
+      >
+        <option value="auto">Auto ({config.networkMode === "exposed" ? "on for VPS" : "off for local"})</option>
+        <option value="on">Enable setup</option>
+        <option value="off">Skip setup</option>
+      </select>
+    </div>
+  );
+}
+
+export default function Selection({ openAdvanced, firewallPorts }: { openAdvanced: () => void; firewallPorts: string }) {
   const { services } = useServicesContext();
   const { active } = useServiceEditor();
   const [query, setQuery] = useState("");
@@ -69,6 +102,7 @@ export default function Selection({ openAdvanced }: { openAdvanced: () => void }
           <NetworkModeSection />
           <MoneroNodeSection />
         </div>
+        <FirewallSettings ports={firewallPorts} />
       </section>
       <section id="services" className={classes.services}>
         <div className={classes.row}>

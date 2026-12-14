@@ -161,7 +161,7 @@ export function generateInstallationScriptPhases(
   isExposed = false,
   firewallPorts = "",
   upgradeSystemPackages = false,
-  hints: InstallScriptHints = emptyInstallScriptHints()
+  hints: InstallScriptHints = emptyInstallScriptHints(isExposed)
 ): InstallScriptPhase[] {
   const services = parseDocument(dockerComposeYaml).get("services");
   const serviceNames = isMap(services)
@@ -169,12 +169,14 @@ export function generateInstallationScriptPhases(
         isScalar(key) && typeof key.value === "string" ? [key.value] : []
       )
     : [];
+  const { configureFirewall } = hints;
   const preamble = DOCKER_INSTALLATION_TEMPLATE.replace(
     "${NETWORK_MODE_PLACEHOLDER}",
     isExposed ? "exposed" : "local"
   )
     .replace("${INSTALL_SERVICES_PLACEHOLDER}", bashSingleQuote(serviceNames.join(", ")))
-    .replace("${FIREWALL_PORTS_PLACEHOLDER}", firewallPorts)
+    .replace("${CONFIGURE_FIREWALL_PLACEHOLDER}", String(configureFirewall))
+    .replace("${FIREWALL_PORTS_PLACEHOLDER}", configureFirewall ? firewallPorts : "")
     .replace(
       "${UPGRADE_SYSTEM_PACKAGES_PLACEHOLDER}",
       upgradeSystemPackages ? "true" : "false"
@@ -266,9 +268,10 @@ export function generateInstallationScriptPhases(
 
   phases.push({
     id: "start",
-    title: "Firewall, start services and next steps",
+    title: configureFirewall ? "Firewall, start services and next steps" : "Start services and next steps",
     description:
-      "Configures the firewall in exposed mode, pulls the images, starts the services and prints access URLs.",
+      (configureFirewall ? "Configures the host firewall. " : "") +
+      "Pulls the images, starts the services and prints access URLs.",
     code: COMPLETION_TEMPLATE,
   });
 
@@ -282,7 +285,7 @@ export function generateInstallationScript(
   isExposed = false,
   firewallPorts = "",
   upgradeSystemPackages = false,
-  hints: InstallScriptHints = emptyInstallScriptHints()
+  hints: InstallScriptHints = emptyInstallScriptHints(isExposed)
 ): string {
   return generateInstallationScriptPhases(
     dockerComposeYaml,

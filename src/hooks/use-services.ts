@@ -56,6 +56,10 @@ export const useServices = () => {
       networkModes.local
     )
   );
+  const [firewallMode, setFirewallMode] = useQueryState<FullConfig["firewallMode"]>(
+    "firewallMode",
+    parseAsStringEnum<FullConfig["firewallMode"]>(["auto", "on", "off"]).withDefault("auto")
+  );
   const [upgradeSystemPackages, setUpgradeSystemPackages] = useQueryState(
     "upgradeSystemPackages",
     parseAsBoolean.withDefault(false)
@@ -138,6 +142,8 @@ export const useServices = () => {
     setArchitecture,
     networkMode,
     setNetworkMode,
+    firewallMode,
+    setFirewallMode,
     upgradeSystemPackages,
     setUpgradeSystemPackages,
     ...monerodService.stateFunctions,
@@ -191,6 +197,7 @@ export const useServices = () => {
   const config = useStableObject({
     architecture,
     networkMode,
+    firewallMode,
     upgradeSystemPackages,
     monerod,
     stagenet,

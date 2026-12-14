@@ -49,7 +49,7 @@ Supported distros: Debian/Ubuntu and derivatives (Mint, Pop!_OS, Raspberry Pi OS
 3. Keep **Install script** selected and click **Review & install** to review the script
 4. Click **Generate Install Command** and run the command on your server, or download `install.sh` and run `bash install.sh` locally on the server
 
-The command is `curl … | bash`. If you are not root, sudo may prompt on the terminal; that is expected. The script installs Docker if needed, configures your firewall, and starts all selected services. Generated configs are deleted from our servers within 24 hours.
+The command is `curl … | bash`. If you are not root, sudo may prompt on the terminal; that is expected. The script installs Docker if needed, applies your firewall preferences, and starts all selected services. Generated configs are deleted from our servers within 24 hours.
 
 ## Manual Installation
 
@@ -107,7 +107,7 @@ The generated bash script includes several runtime protections:
 - **Privilege checks.** Verifies root or sudo access before modifying the system. Passworded sudo is prompted on the terminal (`/dev/tty`) so `curl | bash` does not consume the rest of the script as the password.
 - **OS detection.** Identifies the distro and exits cleanly on unsupported systems
 - **Network mode validation.** Warns if you're running an exposed (Traefik) config on a NAT network or vice versa
-- **Firewall setup.** Auto-detects ufw vs firewalld. SSH ports come from the live session, listening sockets, `sshd -T`, systemd sockets, and sshd config. Detected SSH is always allowed. Default-deny is skipped when SSH cannot be confirmed, so the installer will not lock you out.
+- **Host firewall setup.** Auto enables setup on a VPS and skips it on a local network. Choose Enable setup or Skip setup to override it. Skipping leaves existing rules intact. The installer uses ufw or running firewalld and skips setup if it cannot confirm the SSH port. It allows detected SSH ports and adds rules for selected public services. A private node adds no Monero ports. Docker port publishing is independent of this setting.
 
 ### What we recommend
 

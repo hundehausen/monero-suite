@@ -14,6 +14,7 @@ import { DOCKER_IMAGES, MONEROD_BAN_LIST_PATH, MONEROD_PORTS, SERVICE_IPS } from
 import { getTraefikConfig, getPortBinding, getP2pPortBinding, getTorNetworkConfig, hostBind } from "@/lib/docker-helpers";
 import { stackNeedsZmq } from "@/lib/stack-needs-zmq";
 import type { FullConfig } from "@/lib/config-schema";
+import { shouldConfigureFirewall } from "@/lib/firewall";
 import type { GenerationCtx } from "./ctx";
 import { CERT_RESOLVER_NAME } from "./traefik";
 
@@ -233,7 +234,7 @@ export const createMonerodService = (
     required: true,
     architecture: [architectures.linuxAmd, architectures.linuxArm],
     ufw:
-      isMoneroPublicNode && networkMode === networkModes.exposed
+      isMoneroPublicNode && shouldConfigureFirewall(config)
         ? [`${sP2pBindPort}/tcp`, "18089/tcp"]
         : undefined,
     volumes: isMoneroMainnetVolume

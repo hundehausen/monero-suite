@@ -34,6 +34,29 @@
   gap: 18px 24px;
   margin-top: 21px;
 }
+.firewall {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  border-top: 1px solid var(--border);
+  margin-top: 18px;
+  padding-top: 15px;
+  font-size: 14px;
+  color: var(--secondary);
+}
+.firewall > div { flex: 1 1 275px; }
+.firewall label { font-weight: 550; }
+.firewall p { margin-top: 3px; font-size: 13px; color: var(--muted); }
+.firewall select {
+  background: var(--wash);
+  border: 1px solid var(--control-border);
+  border-radius: 9px;
+  color: var(--ink);
+  font: inherit;
+  padding: 9px;
+}
+.firewall select:focus-visible { outline: 2px solid var(--accent); }
 .services { margin-top: 32px; }
 .search {
   font-size: 14px;

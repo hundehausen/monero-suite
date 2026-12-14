@@ -148,6 +148,7 @@ export const fullConfigSchema = z
   .object({
     architecture: architectureSchema,
     networkMode: networkModeSchema,
+    firewallMode: z.enum(["auto", "on", "off"]),
     upgradeSystemPackages: z.boolean(),
     monerod: monerodConfigSchema,
     stagenet: stagenetConfigSchema,

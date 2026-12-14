@@ -6,6 +6,7 @@ import {
 } from "@/lib/constants";
 import { getPortBinding, getP2pPortBinding } from "@/lib/docker-helpers";
 import type { FullConfig } from "@/lib/config-schema";
+import { shouldConfigureFirewall } from "@/lib/firewall";
 
 const { p2p, rpcRestricted } = MONEROD_FCMP_STRESSNET_PORTS;
 
@@ -22,7 +23,7 @@ export const createMonerodFcmpStressnetService = (
     required: false,
     architecture: [architectures.linuxAmd, architectures.linuxArm],
     ufw:
-      s.isFcmpStressnetPublic && networkMode === networkModes.exposed
+      s.isFcmpStressnetPublic && shouldConfigureFirewall(config)
         ? [`${p2p}/tcp`, `${rpcRestricted}/tcp`]
         : undefined,
     volumes: {

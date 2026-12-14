@@ -1,7 +1,6 @@
 import {
   Service,
   architectures,
-  networkModes,
   p2poolModes,
   P2PoolMode,
   minigModes,
@@ -11,6 +10,7 @@ import { safeParse, moneroAddressSchema } from "@/lib/schemas";
 import { DOCKER_IMAGES, P2POOL_PORTS, MONEROD_PORTS, SERVICE_IPS } from "@/lib/constants";
 import { getPortBinding, getTorNetworkConfig } from "@/lib/docker-helpers";
 import type { FullConfig } from "@/lib/config-schema";
+import { shouldConfigureFirewall } from "@/lib/firewall";
 import type { GenerationCtx } from "./ctx";
 
 export function getP2PoolContainerName(p2PoolMode: P2PoolMode): string {
@@ -51,7 +51,7 @@ export const createP2PoolService = (
       "p2pool-data": {},
     },
     ufw:
-      networkMode === networkModes.exposed && p2PoolMode !== p2poolModes.none
+      shouldConfigureFirewall(config) && p2PoolMode !== p2poolModes.none
         ? [
             `${p2pPort}/tcp`,
             ...(isP2PoolStratumPublic ? [`${P2POOL_PORTS.stratum}/tcp`] : []),

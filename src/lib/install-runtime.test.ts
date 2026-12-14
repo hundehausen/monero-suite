@@ -533,7 +533,6 @@ command() {
 }
 ufw_is_active() { return 0; }
 ufw_port_allowed() { return 0; }
-ufw_allow_docker_forward() { return 0; }
 ufw() {
     if [ "$*" = 'allow 80/tcp' ]; then
         echo 'could not add port rule' >&2

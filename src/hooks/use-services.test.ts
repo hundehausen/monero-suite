@@ -17,10 +17,12 @@ vi.mock("nuqs", async () => {
       // Always call the same hooks so rules-of-hooks is satisfied; pick by key.
       const architecture = React.useState("linux/amd64");
       const networkMode = React.useState("local");
+      const firewallMode = React.useState("auto");
       const upgradeSystemPackages = React.useState(false);
       const rpcLogin = React.useState(null);
       const bootstrapDaemonLogin = React.useState(null);
       if (key === "networkMode") return networkMode;
+      if (key === "firewallMode") return firewallMode;
       if (key === "upgradeSystemPackages") return upgradeSystemPackages;
       if (key === "rpcLogin") return rpcLogin;
       if (key === "bootstrapDaemonLogin") return bootstrapDaemonLogin;

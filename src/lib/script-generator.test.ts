@@ -7,9 +7,10 @@ import {
   CUPRATE_BASH_COMMANDS,
   generateInstallationScript,
   generateInstallationScriptPhases,
+  installScriptHintsFromConfig,
   MONITORING_BASH_COMMANDS,
 } from "./script-generator";
-import { generateBashScriptFile } from "@/app/utils";
+import { generateBashScriptFile, getFirewallPorts } from "@/app/utils";
 import { generateAllServices } from "./service-generators";
 import { makeFullConfig } from "./make-full-config";
 
@@ -98,7 +99,7 @@ curl() {
     fi
     printf 'downloaded\\n' > "$3"
 }
-${script.slice(script.indexOf("# Function to setup Monero Suite"), script.indexOf("# Configure firewall if in exposed mode"))}
+${script.slice(script.indexOf("# Function to setup Monero Suite"), script.indexOf("# Configure firewall"))}
 }
 setup_monero_suite
 `;
@@ -254,7 +255,7 @@ describe("generateInstallationScript firewall", () => {
     expect(script).not.toContain("read -r -p");
     expect(script).toContain("SSH port could not be confirmed");
     expect(script).toContain("Skipping host firewall enable");
-    expect(script).toContain("DEFAULT_FORWARD_POLICY");
+    expect(script).not.toContain("DEFAULT_FORWARD_POLICY");
     expect(script).toContain('NETWORK_MODE="exposed"');
     expect(script).toContain('FIREWALL_PORTS="80/tcp 443/tcp"');
     expect(script).toContain("setup_firewall $FIREWALL_PORTS");
@@ -274,13 +275,34 @@ describe("generateInstallationScript firewall", () => {
     expect(rollback).toBeGreaterThan(enable);
   });
 
-  it("keeps firewall setup gated on exposed mode with ports", () => {
-    const local = sampleScript();
-    expect(local).toContain('NETWORK_MODE="local"');
-    expect(local).toContain('FIREWALL_PORTS=""');
-    expect(local).toContain(
-      'if [ "$NETWORK_MODE" = "exposed" ] && [ -n "${FIREWALL_PORTS:-}" ]; then'
+  it.each([
+    ["local", false, "auto", "skipped"],
+    ["local", true, "auto", "skipped"],
+    ["exposed", false, "auto", "SSH"],
+    ["exposed", true, "auto", "SSH 18085/tcp 18089/tcp"],
+    ["exposed", true, "off", "skipped"],
+    ["local", true, "on", "SSH 18085/tcp 18089/tcp"],
+    ["local", false, "on", "SSH"],
+  ] as const)("runs the selected rules for %s public=%s firewall=%s", (networkMode, isMoneroPublicNode, firewallMode, expected) => {
+    const config = makeFullConfig({
+      networkMode, firewallMode, monerod: { isMoneroPublicNode, p2pBindPort: "18085" },
+    });
+    const services = Object.values(generateAllServices(config)).filter(
+      (service) => service.checked !== false && service.checked !== "none"
     );
+    const script = generateInstallationScript(
+      "services: {}", "", undefined, networkMode === "exposed",
+      getFirewallPorts(services), false, installScriptHintsFromConfig(config)
+    );
+    const result = spawnSync("bash", ["-eu"], { encoding: "utf8", input: `
+${script.match(/^(?:CONFIGURE_FIREWALL|FIREWALL_PORTS)=.*$/gm)?.join("\n")}
+rules=skipped
+setup_firewall() { rules="SSH $*"; }
+${script.slice(script.indexOf("# Configure firewall"), script.indexOf('section "Starting Services"'))}
+echo "$rules"
+` });
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout.trim()).toBe(expected);
   });
 
   it("emits bash that parses (bash -n)", () => {

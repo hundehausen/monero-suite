@@ -103,7 +103,7 @@ export const generateEnvFile = (services: Service[]) => {
 export function generateScriptSummary(
   checkedServices: Service[],
   envString: string | null,
-  isExposed: boolean,
+  configureFirewall: boolean,
   firewallPorts: string,
   upgradeSystemPackages = false
 ): string[] {
@@ -134,8 +134,8 @@ export function generateScriptSummary(
     steps.push("Run service-specific setup commands");
   }
 
-  if (isExposed && firewallPorts) {
-    steps.push(`Configure firewall (ports: ${firewallPorts})`);
+  if (configureFirewall) {
+    steps.push(`Configure firewall (detected SSH${firewallPorts ? `, ${firewallPorts}` : " only"})`);
   }
 
   steps.push("Pull container images and start services");
