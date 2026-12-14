@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, Checkbox, Stack, Text } from "@mantine/core";
+import { Checkbox } from "@mantine/core";
 import { useUpgradeSystemPackagesState } from "@/hooks/services-context";
 
 const SystemPackagesSection = () => {
@@ -8,25 +8,13 @@ const SystemPackagesSection = () => {
     useUpgradeSystemPackagesState();
 
   return (
-    <Card withBorder padding="md" radius="md">
-      <Stack gap="sm">
-        <Text fw={500}>System packages</Text>
-        <Text size="sm" c="dimmed">
-          Package indexes are always refreshed so Docker can be installed. A
-          full apt/dnf upgrade is optional. It can take a long time or restart
-          services.
-        </Text>
-        <Checkbox
-          checked={upgradeSystemPackages}
-          label="Upgrade existing packages during install"
-          labelPosition="left"
-          size="sm"
-          onChange={(event) =>
-            setUpgradeSystemPackages(event.currentTarget.checked)
-          }
-        />
-      </Stack>
-    </Card>
+    <Checkbox
+      checked={upgradeSystemPackages}
+      label="Upgrade existing packages during install"
+      description="The installer always refreshes package indexes. A full upgrade can take a while and restart services."
+      size="sm"
+      onChange={(event) => setUpgradeSystemPackages(event.currentTarget.checked)}
+    />
   );
 };
 

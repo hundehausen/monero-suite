@@ -66,13 +66,17 @@ export function generateBashPreview(
   services: Service[],
   upgradeSystemPackages = false
 ): string {
+  const serviceBash = generateBashScriptFile(services).trim();
+  if (!upgradeSystemPackages && !serviceBash) {
+    return "docker compose up -d && docker compose ps\n";
+  }
+
   const parts = ["(\nset -e"];
   if (upgradeSystemPackages) {
     parts.push(SYSTEM_PACKAGE_UPGRADE_BASH.trim());
   }
-  const serviceBash = generateBashScriptFile(services);
   if (serviceBash) {
-    parts.push('INSTALL_DIR="$PWD"', serviceBash.trim());
+    parts.push('INSTALL_DIR="$PWD"', serviceBash);
   }
   parts.push("docker compose up -d\ndocker compose ps\n)");
   return parts.join("\n\n") + "\n";

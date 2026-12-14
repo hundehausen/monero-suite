@@ -8,11 +8,11 @@ import {
   Alert,
   Button,
   Card,
+  Checkbox,
   CopyButton,
   Group,
   List,
   Stack,
-  Switch,
   Text,
   TextInput,
   Tooltip,
@@ -101,21 +101,25 @@ export default function InstallScriptPanel({
 
       <Card withBorder padding="md" radius="md">
         <Stack gap="sm">
-          <Group justify="space-between" align="center" wrap="wrap" gap="sm">
-            <Text fw={600}>Run on your server</Text>
-            <Switch
-              checked={verboseCommand}
-              onChange={(event) =>
-                setVerboseCommand(event.currentTarget.checked)
-              }
-              label="Verbose command (apt and Docker-install output)"
-              size="sm"
-            />
-          </Group>
+          <Text fw={600}>Install options</Text>
+          <Checkbox
+            checked={verboseCommand}
+            onChange={(event) => setVerboseCommand(event.currentTarget.checked)}
+            label="Verbose command"
+            description="Show package manager and Docker installation output when you run the generated command."
+            size="sm"
+          />
+          <SystemPackagesSection />
+        </Stack>
+      </Card>
+
+      <Card withBorder padding="md" radius="md">
+        <Stack gap="sm">
+          <Text fw={600}>Run on your server</Text>
           <Text size="sm" c="dimmed">
-            Generate a command to paste into your terminal, or download the script
-            and run <code>bash install.sh</code>. Generating a command uploads your
-            configuration, including credentials, for up to 24 hours. Downloads stay local.
+            Generating a command uploads your configuration, including credentials,
+            for up to 24 hours. To keep it local, download the script and run{" "}
+            <code>bash install.sh</code>.
           </Text>
           <Group gap="sm" wrap="wrap">
             <Tooltip
@@ -179,8 +183,6 @@ export default function InstallScriptPanel({
           />}
         </Stack>
       </Card>
-
-      <SystemPackagesSection />
 
       {defaultSecretWarnings.map((warning) => (
         <Alert key={warning} variant="light" color="yellow">

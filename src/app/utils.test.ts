@@ -47,8 +47,7 @@ describe("generateBashPreview system packages", () => {
 
   it("starts the stack even if no service has setup commands", () => {
     const preview = generateBashPreview(checked(), false);
-    expect(preview).toContain("docker compose up -d");
-    expect(preview).not.toContain("upgrade");
+    expect(preview).toBe("docker compose up -d && docker compose ps\n");
     expect(generateBashScriptFile(checked())).toBe("");
   });
 

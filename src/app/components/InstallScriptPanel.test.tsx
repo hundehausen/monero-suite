@@ -118,29 +118,31 @@ describe("InstallScriptPanel phases", () => {
     expect(screen.getByRole("button", { name: "Expand all" })).toBeTruthy();
   });
 
-  it("puts the generate action above the install options", () => {
+  it("puts both install options before the generate action", () => {
     renderPanel();
 
     const generateButton = screen.getByRole("button", {
       name: "Generate Install Command",
     });
-    const systemPackages = screen.getByText("System packages");
-    const verboseToggle = screen.getByRole("switch", {
-      name: "Verbose command (apt and Docker-install output)",
+    const systemPackages = screen.getByRole("checkbox", {
+      name: "Upgrade existing packages during install",
+    });
+    const verboseCheckbox = screen.getByRole("checkbox", {
+      name: "Verbose command",
     });
 
     expect(
-      generateButton.compareDocumentPosition(systemPackages) &
+      systemPackages.compareDocumentPosition(generateButton) &
         Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
     expect(
-      verboseToggle.compareDocumentPosition(generateButton) &
+      verboseCheckbox.compareDocumentPosition(generateButton) &
         Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
-    expect(verboseToggle).toHaveProperty("disabled", false);
+    expect(verboseCheckbox).toHaveProperty("disabled", false);
 
-    fireEvent.click(verboseToggle);
-    expect(verboseToggle).toHaveProperty("checked", true);
+    fireEvent.click(verboseCheckbox);
+    expect(verboseCheckbox).toHaveProperty("checked", true);
   });
 
   it("explains what blocks the installer before the action", () => {
