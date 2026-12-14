@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PRISM_TRAEFIK_DEFAULT_DOMAIN } from "@/lib/constants";
 import {
   domainSchema,
   hostPortSchema,
@@ -109,6 +110,7 @@ export const torConfigSchema = z.object({
   hsP2Pool: z.boolean(),
   hsGrafana: z.boolean(),
   hsLws: z.boolean(),
+  hsPrism: z.boolean().default(false),
   hsMoneroPay: z.boolean(),
   isGlobalTorProxy: z.boolean(),
 });
@@ -137,6 +139,11 @@ export const serviceToggleSchema = z.object({
   isFcmpStressnetPublic: z.boolean(),
   isFcmpStressnetPruned: z.boolean(),
   isMoneroLws: z.boolean(),
+  isMoneroPrism: z.boolean().default(false),
+  prismUnrestrictedRpc: z.boolean().default(false),
+  prismDisableTools: z.boolean().default(false),
+  isTraefikPrism: z.boolean().default(false),
+  prismDomain: domainSchema.default(PRISM_TRAEFIK_DEFAULT_DOMAIN),
   isMoneroPay: z.boolean(),
   isTraefikLws: z.boolean(),
   isTraefikMoneroPay: z.boolean(),

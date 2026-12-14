@@ -45,6 +45,8 @@ const torState = {
   hsGrafana: false,
   setHsGrafana: vi.fn(),
   hsLws: false,
+  hsPrism: false,
+  setHsPrism: vi.fn(),
   setHsLws: vi.fn(),
   hsMoneroPay: false,
   setHsMoneroPay: vi.fn(),

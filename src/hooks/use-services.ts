@@ -21,6 +21,7 @@ import {
   useCuprateService,
   useFcmpStressnetService,
   useMoneroLwsService,
+  useMoneroPrismService,
   useMoneroPayService,
 } from "./services";
 import { nextGrafanaDomain } from "@/lib/grafana-domain";
@@ -71,7 +72,9 @@ export const useServices = () => {
   const monerodStagenetService = useMonerodStagenetService();
   const p2PoolService = useP2PoolService();
   const moneroWalletRpcService = useMoneroWalletRpcService();
+  const moneroPrismService = useMoneroPrismService();
   const torService = useTorService({
+    isMoneroPrism: moneroPrismService.stateFunctions.isMoneroPrism,
     networkMode,
     p2PoolMode: p2PoolService.stateFunctions.p2PoolMode,
   });
@@ -159,6 +162,7 @@ export const useServices = () => {
     ...cuprateService.stateFunctions,
     ...fcmpStressnetService.stateFunctions,
     ...moneroLwsService.stateFunctions,
+    ...moneroPrismService.stateFunctions,
     ...moneroPayService.stateFunctions,
   });
 
@@ -188,6 +192,7 @@ export const useServices = () => {
         ...cuprateService.stateFunctions,
         ...fcmpStressnetService.stateFunctions,
         ...moneroLwsService.stateFunctions,
+        ...moneroPrismService.stateFunctions,
         ...moneroPayService.stateFunctions,
       },
       serviceToggleSchema

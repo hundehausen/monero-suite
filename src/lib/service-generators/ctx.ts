@@ -9,6 +9,7 @@ export type GenerationCtx = {
 export function anyHiddenService(
   tor: FullConfig["tor"],
   p2PoolMode: P2PoolMode,
+  isMoneroPrism = false,
 ): boolean {
   return (
     tor.hsMonerod ||
@@ -17,6 +18,7 @@ export function anyHiddenService(
     (tor.hsP2Pool && p2PoolMode !== p2poolModes.none) ||
     tor.hsGrafana ||
     tor.hsLws ||
+    (tor.hsPrism && isMoneroPrism) ||
     tor.hsMoneroPay
   );
 }

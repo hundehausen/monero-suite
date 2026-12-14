@@ -130,6 +130,13 @@ export function installScriptHintsFromConfig(
     });
   }
 
+  if (s.isMoneroPrism) {
+    accessLines.push({
+      label: "Monero Prism",
+      url: traefikOrLocal(config, s.isTraefikPrism, s.prismDomain, SERVICE_PORTS.moneroPrism),
+    });
+  }
+
   if (s.isMoneroLws) {
     accessLines.push({
       label: "Light wallet server",
@@ -213,7 +220,7 @@ export function installScriptHintsFromConfig(
       ? ""
       : config.monerod.moneroMainnetBlockchainLocation,
     isPrunedNode: config.monerod.isPrunedNode,
-    hasHiddenServices: anyHiddenService(config.tor, config.p2pool.p2PoolMode),
+    hasHiddenServices: anyHiddenService(config.tor, config.p2pool.p2PoolMode, s.isMoneroPrism),
     offlineMode: config.monerod.offlineMode,
     configureFirewall: shouldConfigureFirewall(config),
   };

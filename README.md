@@ -27,6 +27,7 @@ Running a Monero node should be accessible to everyone, not just sysadmins. Mone
 | Service | Description |
 | ------- | ----------- |
 | [monerod](https://getmonero.org) | The Monero daemon: syncs and validates the blockchain |
+| [Monero Prism](https://github.com/hundehausen/monero-prism) | Block explorer and read-only JSON API backed by your own node on port 8082 |
 | [Cuprate](https://github.com/cuprate/cuprate) | Alternative Monero node written in Rust (experimental) |
 | [FCMP++ Stressnet](https://github.com/hundehausen/monero-fcmp-docker) | monerod for the FCMP++ & Carrot beta stressnet (experimental, testnet only) |
 | [monero-wallet-rpc](https://web.getmonero.org/resources/developer-guides/wallet-rpc.html) | Control a Monero wallet programmatically |

@@ -36,6 +36,7 @@ export const SERVICE_IPS = {
   grafana: "172.28.1.250",
   moneroLws: "172.28.1.251",
   moneropay: "172.28.1.252",
+  moneroPrism: "172.28.1.253",
 } as const;
 
 // Monero daemon ports
@@ -75,6 +76,7 @@ export const SERVICE_PORTS = {
   moneroWalletRpc: 18082,
   moneroLws: 8443,
   moneroLwsAdmin: 8081,
+  moneroPrism: 8082,
   moneroPay: 5000,
   portainer: 9000,
   portainerSsl: 9443,
@@ -120,8 +122,10 @@ export const DOCKER_IMAGES = {
   cuprate: "ghcr.io/hundehausen/cuprate-docker:latest",
   monerodFcmpStressnet: "ghcr.io/hundehausen/monero-fcmp-docker:latest",
   moneroLws: "ghcr.io/vtnerd/monero-lws:latest",
+  moneroPrism: "ghcr.io/hundehausen/monero-prism:latest",
   moneroPay: "registry.gitlab.com/moneropay/moneropay:v2",
 } as const;
 
 export const LWS_TRAEFIK_DEFAULT_DOMAIN = "lws.example.com" as const;
+export const PRISM_TRAEFIK_DEFAULT_DOMAIN = "prism.example.com";
 export const MONEROPAY_TRAEFIK_DEFAULT_DOMAIN = "pay.example.com" as const;

@@ -16,6 +16,7 @@ import {
   useCuprateService,
   useFcmpStressnetService,
   useMoneroLwsService,
+  useMoneroPrismService,
   useMoneroPayService,
 } from "./services";
 
@@ -33,6 +34,7 @@ export type PortainerState = ReturnType<typeof usePortainerService>["stateFuncti
 export type CuprateState = ReturnType<typeof useCuprateService>["stateFunctions"];
 export type FcmpStressnetState = ReturnType<typeof useFcmpStressnetService>["stateFunctions"];
 export type MoneroLwsState = ReturnType<typeof useMoneroLwsService>["stateFunctions"];
+export type MoneroPrismState = ReturnType<typeof useMoneroPrismService>["stateFunctions"];
 export type MoneroPayState = ReturnType<typeof useMoneroPayService>["stateFunctions"];
 
 // Full context type derived from useServices
@@ -129,6 +131,7 @@ export function useTorState(): TorState {
     hsP2Pool: s.hsP2Pool, setHsP2Pool: s.setHsP2Pool,
     hsGrafana: s.hsGrafana, setHsGrafana: s.setHsGrafana,
     hsLws: s.hsLws, setHsLws: s.setHsLws,
+    hsPrism: s.hsPrism, setHsPrism: s.setHsPrism,
     hsMoneroPay: s.hsMoneroPay, setHsMoneroPay: s.setHsMoneroPay,
     isGlobalTorProxy: s.isGlobalTorProxy, setIsGlobalTorProxy: s.setIsGlobalTorProxy,
   };
@@ -174,6 +177,7 @@ export function useTraefikState(): TraefikState {
     isTraefikGrafana: s.isTraefikGrafana, setIsTraefikGrafana: s.setIsTraefikGrafana,
     isTraefikPortainer: s.isTraefikPortainer, setIsTraefikPortainer: s.setIsTraefikPortainer,
     isTraefikLws: s.isTraefikLws, setIsTraefikLws: s.setIsTraefikLws,
+    isTraefikPrism: s.isTraefikPrism, setIsTraefikPrism: s.setIsTraefikPrism,
     isTraefikMoneroPay: s.isTraefikMoneroPay, setIsTraefikMoneroPay: s.setIsTraefikMoneroPay,
   };
 }
@@ -211,6 +215,16 @@ export function useMoneroLwsState(): MoneroLwsState {
   };
 }
 
+export function useMoneroPrismState(): MoneroPrismState {
+  const { stateFunctions: s } = useServicesContext();
+  return {
+    isMoneroPrism: s.isMoneroPrism, setIsMoneroPrism: s.setIsMoneroPrism,
+    prismUnrestrictedRpc: s.prismUnrestrictedRpc, setPrismUnrestrictedRpc: s.setPrismUnrestrictedRpc,
+    prismDisableTools: s.prismDisableTools, setPrismDisableTools: s.setPrismDisableTools,
+    prismDomain: s.prismDomain, setPrismDomain: s.setPrismDomain,
+  };
+}
+
 export function useMoneroPayState(): MoneroPayState {
   const { stateFunctions: s } = useServicesContext();
   return {
@@ -228,6 +242,7 @@ export function useHasDefaultDomain(): boolean {
     s.isMonitoring && s.isTraefikGrafana && s.grafanaDomain,
     s.isPortainer && s.isTraefikPortainer && s.portainerDomain,
     s.isMoneroLws && s.isTraefikLws && s.lwsDomain,
+    s.isMoneroPrism && s.isTraefikPrism && s.prismDomain,
     s.isMoneroPay && s.isTraefikMoneroPay && s.moneroPayDomain,
   ].some((d) => typeof d === "string" && d.includes("example.com"));
 }

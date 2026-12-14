@@ -12,6 +12,7 @@ export { default as WatchtowerSection } from "./WatchtowerSection";
 export { default as CuprateSection } from "./CuprateSection";
 export { default as FcmpStressnetSection } from "./FcmpStressnetSection";
 export { default as MoneroLwsSection } from "./MoneroLwsSection";
+export { default as MoneroPrismSection } from "./MoneroPrismSection";
 export { default as MoneroPaySection } from "./MoneroPaySection";
 export * from "./types";
 export * from "./sections";

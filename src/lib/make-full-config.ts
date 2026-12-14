@@ -5,6 +5,7 @@ import {
   DEFAULT_WALLET_RPC_PASSWORD,
   DEFAULT_WALLET_RPC_USER,
   MONEROD_BAN_LIST_PATH,
+  PRISM_TRAEFIK_DEFAULT_DOMAIN,
 } from "./constants";
 
 export type DeepPartial<T> = {
@@ -115,6 +116,7 @@ const defaultFullConfig = (): FullConfig => ({
     hsP2Pool: false,
     hsGrafana: false,
     hsLws: false,
+    hsPrism: false,
     hsMoneroPay: false,
     isGlobalTorProxy: false,
   },
@@ -142,6 +144,11 @@ const defaultFullConfig = (): FullConfig => ({
     isFcmpStressnetPublic: false,
     isFcmpStressnetPruned: false,
     isMoneroLws: false,
+    isMoneroPrism: false,
+    prismUnrestrictedRpc: false,
+    prismDisableTools: false,
+    isTraefikPrism: false,
+    prismDomain: PRISM_TRAEFIK_DEFAULT_DOMAIN,
     isMoneroPay: false,
     isTraefikLws: false,
     isTraefikMoneroPay: false,

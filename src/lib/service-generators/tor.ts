@@ -109,6 +109,9 @@ export const createTorService = (
       ...(hsGrafana && isMonitoring
         ? { HS_GRAFANA: target(SERVICE_IPS.grafana, SERVICE_PORTS.grafana, 80) }
         : {}),
+      ...(config.tor.hsPrism && config.services.isMoneroPrism
+        ? { HS_MONERO_PRISM: target(SERVICE_IPS.moneroPrism, SERVICE_PORTS.moneroPrism, 80) }
+        : {}),
       ...(hsLws && isMoneroLws
         ? { HS_MONERO_LWS_REST_API: target(SERVICE_IPS.moneroLws, SERVICE_PORTS.moneroLws) }
         : {}),

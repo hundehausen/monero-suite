@@ -25,6 +25,10 @@ export const useTraefikService = () => {
     "isTraefikPortainer",
     parseAsBoolean.withDefault(true)
   );
+  const [isTraefikPrism, setIsTraefikPrism] = useQueryState(
+    "isTraefikPrism",
+    parseAsBoolean.withDefault(false)
+  );
   const [isTraefikLws, setIsTraefikLws] = useQueryState(
     "isTraefikLws",
     parseAsBoolean.withDefault(true)
@@ -50,6 +54,8 @@ export const useTraefikService = () => {
       setIsTraefikPortainer,
       isTraefikLws,
       setIsTraefikLws,
+      isTraefikPrism,
+      setIsTraefikPrism,
       isTraefikMoneroPay,
       setIsTraefikMoneroPay,
     },

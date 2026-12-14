@@ -117,6 +117,7 @@ vi.mock("./services", async () => {
           torProxyMode: "none",
           isHiddenServices: false,
           hsLws: false,
+          hsPrism: false,
           hsMoneroPay: false,
           hsP2Pool,
           setHsP2Pool,
@@ -133,7 +134,7 @@ vi.mock("./services", async () => {
     useMonitoringService,
     useXmrigService,
     useTraefikService: () => ({
-      stateFunctions: { isTraefik: false, isTraefikMonerod: false, isTraefikStagenet: false, isTraefikGrafana: false, isTraefikPortainer: false, isTraefikLws: false, isTraefikMoneroPay: false },
+      stateFunctions: { isTraefik: false, isTraefikMonerod: false, isTraefikStagenet: false, isTraefikGrafana: false, isTraefikPortainer: false, isTraefikLws: false, isTraefikPrism: false, isTraefikMoneroPay: false },
     }),
     usePortainerService: () => ({
       stateFunctions: { isPortainer: false, setPortainerDomain: noop, portainerDomain: "portainer.example.com" },
@@ -146,6 +147,12 @@ vi.mock("./services", async () => {
         isFcmpStressnet: false,
         isFcmpStressnetPublic: false,
         isFcmpStressnetPruned: false,
+      },
+    }),
+    useMoneroPrismService: () => ({
+      stateFunctions: {
+        isMoneroPrism: false, prismDomain: "prism.example.com",
+        prismDisableTools: false, prismUnrestrictedRpc: false,
       },
     }),
     useMoneroLwsService: () => {

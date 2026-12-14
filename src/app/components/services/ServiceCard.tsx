@@ -49,7 +49,7 @@ export default function ServiceCard({
   const opened = active === value;
   const toggle = (on: boolean) => {
     onToggle(on);
-    if (on && ["p2pool", "traefik", "moneropay", "monitoring", "monero-wallet-rpc", "fcmp-stressnet-node"].includes(value)) {
+    if (on && ["p2pool", "traefik", "moneropay", "monitoring", "monero-prism", "monero-wallet-rpc", "fcmp-stressnet-node"].includes(value)) {
       edit(value);
     }
   };

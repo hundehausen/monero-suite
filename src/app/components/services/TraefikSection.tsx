@@ -9,6 +9,7 @@ import {
   useMonitoringState,
   usePortainerState,
   useMoneroLwsState,
+  useMoneroPrismState,
   useMoneroPayState,
 } from "@/hooks/services-context";
 import ServiceCard from "./ServiceCard";
@@ -24,6 +25,7 @@ const TraefikSection = () => {
     isTraefikGrafana, setIsTraefikGrafana,
     isTraefikPortainer, setIsTraefikPortainer,
     isTraefikLws, setIsTraefikLws,
+    isTraefikPrism, setIsTraefikPrism,
     isTraefikMoneroPay, setIsTraefikMoneroPay,
   } = useTraefikState();
   const { isMoneroPublicNode, moneroNodeDomain, setMoneroNodeDomain } = useMonerodState();
@@ -31,6 +33,7 @@ const TraefikSection = () => {
   const { isMonitoring, grafanaDomain, setGrafanaDomain } = useMonitoringState();
   const { isPortainer, portainerDomain, setPortainerDomain } = usePortainerState();
   const { isMoneroLws, lwsDomain, setLwsDomain } = useMoneroLwsState();
+  const { isMoneroPrism, prismDomain, setPrismDomain } = useMoneroPrismState();
   const { isMoneroPay, moneroPayDomain, setMoneroPayDomain } = useMoneroPayState();
 
   const domainInputs = [
@@ -73,6 +76,16 @@ const TraefikSection = () => {
       onChange: setPortainerDomain,
       isEnabled: isTraefikPortainer,
       setIsEnabled: setIsTraefikPortainer,
+    },
+    {
+      show: isMoneroPrism,
+      checkboxLabel: "Monero Prism",
+      inputLabel: "Monero Prism Domain",
+      description: "The domain for your block explorer and its JSON API.",
+      value: prismDomain,
+      onChange: setPrismDomain,
+      isEnabled: isTraefikPrism,
+      setIsEnabled: setIsTraefikPrism,
     },
     {
       show: isMoneroLws,

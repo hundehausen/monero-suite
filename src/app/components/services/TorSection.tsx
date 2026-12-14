@@ -34,6 +34,8 @@ const TorSection = () => {
     setHsGrafana,
     hsLws,
     setHsLws,
+    hsPrism,
+    setHsPrism,
     hsMoneroPay,
     setHsMoneroPay,
     isGlobalTorProxy,
@@ -53,6 +55,7 @@ const TorSection = () => {
     hsP2Pool,
     hsGrafana,
     hsLws,
+    hsPrism,
     hsMoneroPay,
   ].filter(Boolean).length;
 
@@ -75,6 +78,7 @@ const TorSection = () => {
       setHsP2Pool,
       setHsGrafana,
       setHsLws,
+      setHsPrism,
       setHsMoneroPay,
     ].forEach((clear) => clear(false));
   };
@@ -228,6 +232,13 @@ const TorSection = () => {
                   checked={hsGrafana}
                   label="Grafana (Monitoring Dashboard)"
                   onChange={(event) => setHsGrafana(event.currentTarget.checked)}
+                />
+              )}
+              {services["monero-prism"]?.checked && (
+                <Checkbox
+                  checked={hsPrism}
+                  label="Monero Prism (Block Explorer)"
+                  onChange={(event) => setHsPrism(event.currentTarget.checked)}
                 />
               )}
               {services["monero-lws"]?.checked && (

@@ -3,6 +3,7 @@ import type { ServiceMap } from "@/lib/service-types";
 export const servicesList = [
   { value: "p2pool", key: "p2pool", label: "P2Pool", description: "Decentralized mining pool", sprite: 1, keywords: "xmrig cpu miner" },
   { value: "monitoring", key: "monitoring", label: "Monitoring", description: "Grafana and Prometheus", sprite: 2, keywords: "stats dashboards" },
+  { value: "monero-prism", key: "monero-prism", label: "Monero Prism", description: "JavaScript-free block explorer", sprite: 13, keywords: "monero-prism monero block explorer blockchain transactions mempool JSON API payment verification ring members" },
   { value: "tor", key: "tor", label: "Tor", description: "Proxy and onion services", sprite: 3, keywords: "hidden privacy" },
   { value: "monero-wallet-rpc", key: "monero-wallet-rpc", label: "Monero Wallet RPC", description: "Control a wallet via API", sprite: 4, keywords: "wallet-rpc" },
   { value: "monero-lws", key: "monero-lws", label: "Light Wallet Server", description: "Scan for wallet transactions", sprite: 5, keywords: "lws" },

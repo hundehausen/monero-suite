@@ -14,6 +14,7 @@ import { createPortainerService } from "./portainer";
 import { createCuprateService } from "./cuprate";
 import { createMonerodFcmpStressnetService } from "./monerod-fcmp-stressnet";
 import { createMoneroLwsService } from "./monero-lws";
+import { createMoneroPrismService } from "./monero-prism";
 import { createMoneroPayService } from "./moneropay";
 import { anyHiddenService, type GenerationCtx } from "./ctx";
 
@@ -30,7 +31,7 @@ export function generationCtx(config: FullConfig): GenerationCtx {
         config.services.isMoneroLws
       )
     ),
-    anyHiddenService: anyHiddenService(config.tor, config.p2pool.p2PoolMode),
+    anyHiddenService: anyHiddenService(config.tor, config.p2pool.p2PoolMode, config.services.isMoneroPrism),
   };
 }
 
@@ -61,6 +62,7 @@ export function generateAllServices(config: FullConfig): ServiceMap {
     cuprate: createCuprateService(config),
     "monerod-fcmp-stressnet": createMonerodFcmpStressnetService(config),
     "monero-lws": createMoneroLwsService(config, ctx),
+    "monero-prism": createMoneroPrismService(config),
     moneropay: createMoneroPayService(config),
   };
 }
