@@ -221,6 +221,8 @@ export function useMoneroPrismState(): MoneroPrismState {
     isMoneroPrism: s.isMoneroPrism, setIsMoneroPrism: s.setIsMoneroPrism,
     prismUnrestrictedRpc: s.prismUnrestrictedRpc, setPrismUnrestrictedRpc: s.setPrismUnrestrictedRpc,
     prismDisableTools: s.prismDisableTools, setPrismDisableTools: s.setPrismDisableTools,
+    prismPublicMode: s.prismPublicMode, setPrismPublicMode: s.setPrismPublicMode,
+    prismHideMempoolTimes: s.prismHideMempoolTimes, setPrismHideMempoolTimes: s.setPrismHideMempoolTimes,
     prismDomain: s.prismDomain, setPrismDomain: s.setPrismDomain,
   };
 }

@@ -10,6 +10,8 @@ export default function MoneroPrismSection() {
     isMoneroPrism, setIsMoneroPrism,
     prismUnrestrictedRpc, setPrismUnrestrictedRpc,
     prismDisableTools, setPrismDisableTools,
+    prismPublicMode, setPrismPublicMode,
+    prismHideMempoolTimes, setPrismHideMempoolTimes,
   } = useMoneroPrismState();
 
   return (
@@ -59,6 +61,19 @@ export default function MoneroPrismSection() {
             label="Disable verification tools"
             description="Remove payment verification, output decoding and raw transaction inspection for all visitors."
             onChange={(event) => setPrismDisableTools(event.currentTarget.checked)}
+          />
+          <Checkbox
+            checked={prismPublicMode}
+            label="Public mode"
+            description="Hide local node and deployment details from pages and the JSON API, remove the alt blocks route, trim /health to readiness and network status, and hide mempool times. Disable verification tools too unless you deliberately offer them."
+            onChange={(event) => setPrismPublicMode(event.currentTarget.checked)}
+          />
+          <Checkbox
+            checked={prismHideMempoolTimes || prismPublicMode}
+            disabled={prismPublicMode}
+            label="Hide mempool times"
+            description="Omit transaction receive timestamps and ages, the oldest mempool timestamp, and time sorting."
+            onChange={(event) => setPrismHideMempoolTimes(event.currentTarget.checked)}
           />
         </>
       )}

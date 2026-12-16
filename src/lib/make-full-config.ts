@@ -147,6 +147,8 @@ const defaultFullConfig = (): FullConfig => ({
     isMoneroPrism: false,
     prismUnrestrictedRpc: false,
     prismDisableTools: false,
+    prismPublicMode: false,
+    prismHideMempoolTimes: false,
     isTraefikPrism: false,
     prismDomain: PRISM_TRAEFIK_DEFAULT_DOMAIN,
     isMoneroPay: false,

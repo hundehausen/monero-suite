@@ -39,6 +39,25 @@ describe("Monero Prism", () => {
     });
   });
 
+  it("passes the public mode and mempool time privacy settings", () => {
+    const hideTimes = makeFullConfig({
+      services: { isMoneroPrism: true, prismHideMempoolTimes: true },
+    });
+    expect(generateAllServices(hideTimes)["monero-prism"].code["monero-prism"].environment).toEqual({
+      MONEROD_RESTRICTED_URL: "http://monerod:18089",
+      MONERO_PRISM_HIDE_MEMPOOL_TIMES: "1",
+    });
+
+    const publicMode = makeFullConfig({
+      services: { isMoneroPrism: true, prismPublicMode: true },
+    });
+    expect(generateAllServices(publicMode)["monero-prism"].code["monero-prism"].environment).toEqual({
+      MONEROD_RESTRICTED_URL: "http://monerod:18089",
+      MONERO_PRISM_PUBLIC_MODE: "1",
+      MONERO_PRISM_HIDE_MEMPOOL_TIMES: "1",
+    });
+  });
+
   it("routes HTTPS and onion traffic to the explorer on port 8082", () => {
     const config = makeFullConfig({
       tor: { hsPrism: true },

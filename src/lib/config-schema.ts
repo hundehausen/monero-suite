@@ -142,6 +142,8 @@ export const serviceToggleSchema = z.object({
   isMoneroPrism: z.boolean().default(false),
   prismUnrestrictedRpc: z.boolean().default(false),
   prismDisableTools: z.boolean().default(false),
+  prismPublicMode: z.boolean().default(false),
+  prismHideMempoolTimes: z.boolean().default(false),
   isTraefikPrism: z.boolean().default(false),
   prismDomain: domainSchema.default(PRISM_TRAEFIK_DEFAULT_DOMAIN),
   isMoneroPay: z.boolean(),

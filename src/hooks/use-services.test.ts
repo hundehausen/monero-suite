@@ -153,6 +153,7 @@ vi.mock("./services", async () => {
       stateFunctions: {
         isMoneroPrism: false, prismDomain: "prism.example.com",
         prismDisableTools: false, prismUnrestrictedRpc: false,
+        prismPublicMode: false, prismHideMempoolTimes: false,
       },
     }),
     useMoneroLwsService: () => {

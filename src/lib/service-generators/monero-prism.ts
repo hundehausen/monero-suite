@@ -47,6 +47,10 @@ export function createMoneroPrismService(config: FullConfig): Service {
           }),
           ...(user && { MONEROD_RPC_USER: user, MONEROD_RPC_PASSWORD: password }),
           ...(services.prismDisableTools && { MONERO_PRISM_DISABLE_TOOLS: "1" }),
+          ...(services.prismPublicMode && { MONERO_PRISM_PUBLIC_MODE: "1" }),
+          ...((services.prismHideMempoolTimes || services.prismPublicMode) && {
+            MONERO_PRISM_HIDE_MEMPOOL_TIMES: "1",
+          }),
         },
         read_only: true,
         cap_drop: ["ALL"],
