@@ -152,7 +152,8 @@ docker exec "${CONTAINER_NAME}" bash -c 'mkdir -p /etc/docker && cat > /etc/dock
 {
   "storage-driver": "vfs",
   "iptables": true,
-  "ip-forward": true
+  "ip-forward": true,
+  "registry-mirrors": ["https://mirror.gcr.io"]
 }
 EOF'
 
