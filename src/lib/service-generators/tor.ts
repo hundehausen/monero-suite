@@ -1,6 +1,6 @@
 import { Service, architectures, torProxyModes, p2poolModes } from "@/lib/service-types";
-import { DOCKER_NETWORK, DOCKER_IMAGES, SERVICE_PORTS, P2POOL_PORTS, MONEROD_PORTS, MONEROD_STAGENET_PORTS, SERVICE_IPS } from "@/lib/constants";
-import { getPortBinding } from "@/lib/docker-helpers";
+import { TOR_PROXY_NETWORK, CONTAINER_IMAGES, SERVICE_PORTS, P2POOL_PORTS, MONEROD_PORTS, MONEROD_STAGENET_PORTS, SERVICE_IPS } from "@/lib/constants";
+import { getPortBinding } from "@/lib/container-helpers";
 import type { FullConfig } from "@/lib/config-schema";
 import type { GenerationCtx } from "./ctx";
 
@@ -39,7 +39,7 @@ export const createTorService = (
     architecture: [architectures.linuxAmd, architectures.linuxArm],
     code: {
       tor: {
-        image: DOCKER_IMAGES.tor,
+        image: CONTAINER_IMAGES.tor,
         container_name: "tor",
         restart: "unless-stopped",
       },
@@ -52,20 +52,20 @@ export const createTorService = (
     // network exists even when the SOCKS proxy is off.
     service.code.tor.networks = {
       default: {},
-      [DOCKER_NETWORK.name]: {
+      [TOR_PROXY_NETWORK.name]: {
         ipv4_address: SERVICE_IPS.tor,
         aliases: ["tor"],
       },
     };
 
     service.networks = {
-      [DOCKER_NETWORK.name]: {
-        driver: DOCKER_NETWORK.driver,
+      [TOR_PROXY_NETWORK.name]: {
+        driver: TOR_PROXY_NETWORK.driver,
         ipam: {
           config: [
             {
-              subnet: DOCKER_NETWORK.subnet,
-              ip_range: DOCKER_NETWORK.ipRange,
+              subnet: TOR_PROXY_NETWORK.subnet,
+              ip_range: TOR_PROXY_NETWORK.ipRange,
             },
           ],
         },

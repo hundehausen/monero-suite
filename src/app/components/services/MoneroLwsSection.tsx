@@ -1,7 +1,7 @@
 "use client";
 
 import { Anchor, Text, Code, Stack } from "@mantine/core";
-import { useServicesContext, useMoneroLwsState } from "@/hooks/services-context";
+import { useServicesContext, useContainerRuntimeState, useMoneroLwsState } from "@/hooks/services-context";
 import ServiceCard from "./ServiceCard";
 
 const MoneroLwsSection = () => {
@@ -10,6 +10,8 @@ const MoneroLwsSection = () => {
     isMoneroLws,
     setIsMoneroLws,
   } = useMoneroLwsState();
+  const { containerRuntime } = useContainerRuntimeState();
+  const compose = `${containerRuntime} compose`;
 
   // filterServicesByArchitecture drops this service on arm64 because the
   // published image is amd64-only. Render nothing rather than dereferencing
@@ -38,10 +40,10 @@ const MoneroLwsSection = () => {
           </Text>
           <Stack gap={4}>
             <Code block>
-              docker compose exec monero-lws monero-lws-admin list_requests
+              {compose} exec monero-lws monero-lws-admin list_requests
             </Code>
             <Code block>
-              docker compose exec monero-lws monero-lws-admin accept_requests create ADDRESS
+              {compose} exec monero-lws monero-lws-admin accept_requests create ADDRESS
             </Code>
           </Stack>
         </>

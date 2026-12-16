@@ -4,7 +4,7 @@ import {
   APT_UPGRADE_ENV,
   COMPLETION_TEMPLATE,
   DNF_UPGRADE_BIN,
-  DOCKER_INSTALLATION_TEMPLATE,
+  INSTALLER_TEMPLATE,
   ENV_FILE_TEMPLATE,
   SETUP_TEMPLATE,
 } from "./bash-templates";
@@ -155,7 +155,7 @@ const MAIN_EXECUTION_MARKER = "# Main execution\n";
  * generateInstallationScript byte for byte.
  */
 export function generateInstallationScriptPhases(
-  dockerComposeYaml: string,
+  composeYaml: string,
   customBashCommands: string,
   envContent?: string,
   isExposed = false,
@@ -163,14 +163,18 @@ export function generateInstallationScriptPhases(
   upgradeSystemPackages = false,
   hints: InstallScriptHints = emptyInstallScriptHints(isExposed)
 ): InstallScriptPhase[] {
-  const services = parseDocument(dockerComposeYaml).get("services");
+  const services = parseDocument(composeYaml).get("services");
   const serviceNames = isMap(services)
     ? services.items.flatMap(({ key }) =>
         isScalar(key) && typeof key.value === "string" ? [key.value] : []
       )
     : [];
   const { configureFirewall } = hints;
-  const preamble = DOCKER_INSTALLATION_TEMPLATE.replace(
+  const runtime = hints.containerRuntime;
+  const preamble = INSTALLER_TEMPLATE.replace(
+    "${CONTAINER_RUNTIME_PLACEHOLDER}",
+    runtime
+  ).replace(
     "${NETWORK_MODE_PLACEHOLDER}",
     isExposed ? "exposed" : "local"
   )
@@ -196,7 +200,7 @@ export function generateInstallationScriptPhases(
     )
     .replace("${PRUNED_DISK_GB_PLACEHOLDER}", String(PRUNED_NODE_DISK_GB))
     .replace("${FULL_DISK_GB_PLACEHOLDER}", String(FULL_NODE_DISK_GB))
-    .replace("__ACCESS_URLS__", renderAccessUrlEchoes(hints.accessLines))
+    .replace("__ACCESS_URLS__", renderAccessUrlEchoes(hints.accessLines, runtime))
     .replace(
       "__SECRET_WARNINGS__",
       renderSecretWarningEchoes(hints.secretWarnings)
@@ -210,9 +214,9 @@ export function generateInstallationScriptPhases(
       ? [
           {
             id: "setup",
-            title: "Setup, checks and Docker install",
+            title: "Setup, checks and runtime install",
             description:
-              "Helper functions, privilege and OS checks, and the Docker install.",
+              "Helper functions, privilege and OS checks, and the container runtime install.",
             code: preamble,
           },
         ]
@@ -226,9 +230,9 @@ export function generateInstallationScriptPhases(
           },
           {
             id: "system",
-            title: "System checks and Docker install",
+            title: "System checks and runtime install",
             description:
-              "Checks privileges, detects the OS and network, refreshes package indexes and installs Docker if needed.",
+              "Checks privileges, detects the OS and network, refreshes package indexes and installs the selected container runtime if needed.",
             code: preamble.slice(mainIndex),
           },
         ];
@@ -237,12 +241,12 @@ export function generateInstallationScriptPhases(
     ...setupPhases,
     {
       id: "compose",
-      title: "Write docker-compose.yml",
+      title: "Write Compose file",
       description:
-        "Writes the Compose file with every service, and prepares host bind mounts.",
+        "Writes docker-compose.yml with every service, and prepares host bind mounts.",
       code: SETUP_TEMPLATE.replace(
-        "${DOCKER_COMPOSE_CONTENT}",
-        () => dockerComposeYaml
+        "${COMPOSE_CONTENT}",
+        () => composeYaml
       ),
     },
   ];
@@ -279,7 +283,7 @@ export function generateInstallationScriptPhases(
 }
 
 export function generateInstallationScript(
-  dockerComposeYaml: string,
+  composeYaml: string,
   customBashCommands: string,
   envContent?: string,
   isExposed = false,
@@ -288,7 +292,7 @@ export function generateInstallationScript(
   hints: InstallScriptHints = emptyInstallScriptHints(isExposed)
 ): string {
   return generateInstallationScriptPhases(
-    dockerComposeYaml,
+    composeYaml,
     customBashCommands,
     envContent,
     isExposed,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createMoneroLwsService } from "./monero-lws";
 import { generationCtx } from "./index";
-import { DOCKER_IMAGES, MONEROD_PORTS, SERVICE_PORTS } from "@/lib/constants";
+import { CONTAINER_IMAGES, MONEROD_PORTS, SERVICE_PORTS } from "@/lib/constants";
 import { makeFullConfig } from "@/lib/make-full-config";
 import { architectures } from "@/lib/service-types";
 
@@ -24,7 +24,7 @@ describe("createMoneroLwsService", () => {
       command: string[];
       ports: string[];
     };
-    expect(c.image).toBe(DOCKER_IMAGES.moneroLws);
+    expect(c.image).toBe(CONTAINER_IMAGES.moneroLws);
     expect(c.command).toContain(`--daemon=tcp://monerod:${MONEROD_PORTS.zmqRpc}`);
     expect(c.command).toContain("--sub=tcp://monerod:18090");
     expect(c.command).toContain(`--rest-server=http://0.0.0.0:${SERVICE_PORTS.moneroLws}`);

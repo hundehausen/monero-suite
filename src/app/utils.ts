@@ -1,17 +1,45 @@
 import type { Service } from "@/hooks/use-services";
 import { Compose } from "compose-spec-schema";
 import { SYSTEM_PACKAGE_UPGRADE_BASH } from "@/lib/script-generator";
-import { COMPOSE_PROJECT_NAME } from "@/lib/constants";
+import {
+  COMPOSE_PROJECT_NAME,
+  CONTAINER_RUNTIME_SOCKETS,
+  CONTAINER_SOCKET_ENV,
+  PROJECT_LABEL_KEY,
+} from "@/lib/constants";
+import { containerRuntimes, type ContainerRuntime } from "@/lib/service-types";
 
-const dockerComposeBase: Compose = {
+const composeBase: Compose = {
   name: COMPOSE_PROJECT_NAME,
   services: {},
   volumes: {},
   networks: {}
 };
 
-export const generateDockerComposeFile = (services: Service[]) => {
-  const serviceCodes = services.map((service) => service.code);
+function withProjectLabel(code: Service["code"]): Service["code"] {
+  const labeled: Record<string, unknown> = {};
+  for (const [name, rawSpec] of Object.entries(code)) {
+    if (!rawSpec || typeof rawSpec !== "object") continue;
+    const spec = rawSpec as Record<string, unknown>;
+    const currentLabels = spec.labels;
+    const labels: Record<string, string> = {};
+    if (Array.isArray(currentLabels)) {
+      for (const entry of currentLabels) {
+        if (typeof entry !== "string") continue;
+        const [key, ...rest] = entry.split("=");
+        if (key) labels[key] = rest.join("=");
+      }
+    } else if (currentLabels && typeof currentLabels === "object") {
+      Object.assign(labels, currentLabels);
+    }
+    labels[PROJECT_LABEL_KEY] = COMPOSE_PROJECT_NAME;
+    labeled[name] = { ...spec, labels };
+  }
+  return labeled as Service["code"];
+}
+
+export const generateComposeFile = (services: Service[]) => {
+  const serviceCodes = services.map((service) => withProjectLabel(service.code));
 
   const volumes = services
     .filter((service) => service.volumes && service.checked)
@@ -22,7 +50,7 @@ export const generateDockerComposeFile = (services: Service[]) => {
     .map((service) => service.networks);
 
   return {
-    ...dockerComposeBase,
+    ...composeBase,
     services: serviceCodes.reduce((acc, service) => {
       return {
         ...acc,
@@ -64,11 +92,13 @@ export const generateBashScriptFile = (services: Service[]) => {
 
 export function generateBashPreview(
   services: Service[],
-  upgradeSystemPackages = false
+  upgradeSystemPackages = false,
+  containerRuntime: ContainerRuntime = containerRuntimes.docker
 ): string {
+  const compose = `${containerRuntime} compose`;
   const serviceBash = generateBashScriptFile(services).trim();
   if (!upgradeSystemPackages && !serviceBash) {
-    return "docker compose up -d && docker compose ps\n";
+    return `${compose} up -d && ${compose} ps\n`;
   }
 
   const parts = ["(\nset -e"];
@@ -78,7 +108,7 @@ export function generateBashPreview(
   if (serviceBash) {
     parts.push('INSTALL_DIR="$PWD"', serviceBash);
   }
-  parts.push("docker compose up -d\ndocker compose ps\n)");
+  parts.push(`${compose} up -d\n${compose} ps\n)`);
   return parts.join("\n\n") + "\n";
 }
 
@@ -90,7 +120,10 @@ function convertToEnvString(obj: {
     .join("\n");
 }
 
-export const generateEnvFile = (services: Service[]) => {
+export const generateEnvFile = (
+  services: Service[],
+  containerRuntime: ContainerRuntime = containerRuntimes.docker
+) => {
   const allEnvs = services
     .filter((service) => service.env)
     .map((service) => service.env)
@@ -99,9 +132,8 @@ export const generateEnvFile = (services: Service[]) => {
         env !== undefined
     );
 
-  if (allEnvs.length === 0) return null;
-
-  return allEnvs.map((serviceEnv) => convertToEnvString(serviceEnv)).join("\n");
+  const runtimeEnv = `${CONTAINER_SOCKET_ENV}=${CONTAINER_RUNTIME_SOCKETS[containerRuntime]}`;
+  return [runtimeEnv, ...allEnvs.map((serviceEnv) => convertToEnvString(serviceEnv))].join("\n");
 };
 
 export function generateScriptSummary(
@@ -109,7 +141,8 @@ export function generateScriptSummary(
   envString: string | null,
   configureFirewall: boolean,
   firewallPorts: string,
-  upgradeSystemPackages = false
+  upgradeSystemPackages = false,
+  containerRuntime: ContainerRuntime = containerRuntimes.docker
 ): string[] {
   const steps: string[] = [];
 
@@ -120,7 +153,9 @@ export function generateScriptSummary(
   if (upgradeSystemPackages) {
     steps.push("Upgrade existing system packages");
   }
-  steps.push("Install Docker (skipped if already installed)");
+  steps.push(
+    `Install ${containerRuntime === containerRuntimes.podman ? "Podman" : "Docker"} (skipped if already installed)`
+  );
   steps.push("Ask before overwriting docker-compose.yml and .env if they already exist");
   steps.push("Check free disk space for the blockchain");
 

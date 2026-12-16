@@ -5,6 +5,7 @@ import { useServicesContext } from "@/hooks/services-context";
 import { shouldConfigureFirewall } from "@/lib/firewall";
 import {
   ArchitectureSection,
+  ContainerRuntimeSection,
   NetworkModeSection,
   MoneroNodeSection,
   StagenetNodeSection,
@@ -55,7 +56,7 @@ function FirewallSettings({ ports }: { ports: string }) {
         <p id="firewall-details" aria-live="polite">
           {enabled
             ? `The install script adds rules for SSH${ports ? ` and ${ports}` : " only"}. It skips setup if it cannot confirm the SSH port.`
-            : "The install script leaves your firewall unchanged. Docker still publishes the selected ports."}
+            : "The install script leaves your firewall unchanged. The container runtime still publishes the selected ports."}
         </p>
       </div>
       <select
@@ -101,6 +102,7 @@ export default function Selection({ openAdvanced, firewallPorts }: { openAdvance
         </div>
         <div className={classes.choices}>
           <ArchitectureSection />
+          <ContainerRuntimeSection />
           <NetworkModeSection />
           <MoneroNodeSection />
         </div>

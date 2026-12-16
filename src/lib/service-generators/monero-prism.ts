@@ -1,11 +1,11 @@
 import type { FullConfig } from "@/lib/config-schema";
-import { DOCKER_IMAGES, MONEROD_PORTS, SERVICE_IPS, SERVICE_PORTS } from "@/lib/constants";
+import { CONTAINER_IMAGES, MONEROD_PORTS, SERVICE_IPS, SERVICE_PORTS } from "@/lib/constants";
 import {
   getPortBinding,
   getTorClientNetworkConfig,
   getTorNetworkConfig,
   getTraefikConfig,
-} from "@/lib/docker-helpers";
+} from "@/lib/container-helpers";
 import { rpcLoginSchema, safeParse, splitRpcLogin } from "@/lib/schemas";
 import { architectures, type Service } from "@/lib/service-types";
 import { CERT_RESOLVER_NAME } from "./traefik";
@@ -31,7 +31,7 @@ export function createMoneroPrismService(config: FullConfig): Service {
     architecture: [architectures.linuxAmd, architectures.linuxArm],
     code: {
       "monero-prism": {
-        image: DOCKER_IMAGES.moneroPrism,
+        image: CONTAINER_IMAGES.moneroPrism,
         container_name: "monero-prism",
         restart: "unless-stopped",
         depends_on: { monerod: { condition: "service_started" } },

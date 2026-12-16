@@ -1,10 +1,11 @@
-import { Service, architectures } from "@/lib/service-types";
+import { Service, architectures, containerRuntimes } from "@/lib/service-types";
 import {
   COMPOSE_PROJECT_NAME,
-  DEFAULT_DOCKER_NETWORK_NAME,
-  DOCKER_IMAGES,
+  DEFAULT_COMPOSE_NETWORK_NAME,
+  CONTAINER_IMAGES,
+  PROJECT_LABEL_KEY,
 } from "@/lib/constants";
-import { getTorClientNetworkConfig } from "@/lib/docker-helpers";
+import { getTorClientNetworkConfig, runtimeSocketBind } from "@/lib/container-helpers";
 import { acmeEmailSchema, safeParse } from "@/lib/schemas";
 import type { FullConfig } from "@/lib/config-schema";
 
@@ -28,14 +29,19 @@ export const createTraefikService = (
     // route over. The value matches what Compose generates from the project
     // name, so existing stacks keep the same network.
     networks: {
-      default: { name: DEFAULT_DOCKER_NETWORK_NAME },
+      default: { name: DEFAULT_COMPOSE_NETWORK_NAME },
     },
     code: {
       traefik: {
-        image: DOCKER_IMAGES.traefik,
+        image: CONTAINER_IMAGES.traefik,
         container_name: "traefik",
         restart: "unless-stopped",
-        security_opt: ["no-new-privileges:true"],
+        security_opt: [
+          "no-new-privileges:true",
+          ...(config.containerRuntime === containerRuntimes.podman
+            ? ["label=disable"]
+            : []),
+        ],
         // Traefik only writes to /letsencrypt (a volume) and /tmp.
         read_only: true,
         tmpfs: ["/tmp"],
@@ -44,10 +50,10 @@ export const createTraefikService = (
           "--providers.docker.exposedbydefault=false",
           // Backends dual-homed on tor-proxy would otherwise get a randomly
           // chosen network address, which Traefik cannot always reach.
-          `--providers.docker.network=${DEFAULT_DOCKER_NETWORK_NAME}`,
+          `--providers.docker.network=${DEFAULT_COMPOSE_NETWORK_NAME}`,
           // Only publish containers of this Compose project, so another stack
-          // on the same Docker daemon cannot be routed through this Traefik.
-          `--providers.docker.constraints=Label(\`com.docker.compose.project\`, \`${COMPOSE_PROJECT_NAME}\`)`,
+          // on the same container runtime cannot be routed through this Traefik.
+          `--providers.docker.constraints=Label(\`${PROJECT_LABEL_KEY}\`, \`${COMPOSE_PROJECT_NAME}\`)`,
           "--entrypoints.web.address=:80",
           "--entrypoints.websecure.address=:443",
           "--entrypoints.web.http.redirections.entrypoint.to=websecure",
@@ -65,7 +71,7 @@ export const createTraefikService = (
         ports: ["80:80", "443:443"],
         volumes: [
           // Traefik only reads container metadata, so the socket is read-only.
-          "/var/run/docker.sock:/var/run/docker.sock:ro",
+          runtimeSocketBind("ro"),
           "letsencrypt:/letsencrypt",
         ],
         ...getTorClientNetworkConfig(config.tor.torProxyMode),

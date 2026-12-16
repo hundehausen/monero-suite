@@ -1,6 +1,6 @@
 import { networkModes, NetworkMode, torProxyModes, TorProxyMode } from "@/lib/service-types";
 import { safeParse, domainSchema } from "@/lib/schemas";
-import { DOCKER_NETWORK } from "@/lib/constants";
+import { CONTAINER_SOCKET_ENV, TOR_PROXY_NETWORK } from "@/lib/constants";
 
 /**
  * Domains that must not receive Traefik labels / ACME attempts:
@@ -51,6 +51,32 @@ export function getTraefikConfig(
     domain,
     labels: getTraefikLabels(isTraefik, serviceName, domain, port, certResolverName),
   };
+}
+
+/**
+ * Explicit healthcheck for the sethforprivacy monerod and monero-wallet-rpc
+ * images. Both ship /healthcheck.sh, but Podman does not always surface the
+ * image HEALTHCHECK in the container config (observed with Podman 6.2.1), and
+ * Compose providers that honour `depends_on: condition: service_healthy` will
+ * then wait forever. Declaring it in Compose works on Docker and Podman alike.
+ */
+export function moneroHealthcheck() {
+  return {
+    test: "/healthcheck.sh || exit 1",
+    interval: "30s",
+    timeout: "10s",
+    start_period: "60s",
+  };
+}
+
+/**
+ * Mount the container runtime socket on the host at the Docker-compatible
+ * path inside the container. The host path comes from .env so both Docker and
+ * rootful/rootless Podman can use the same generated Compose file.
+ */
+export function runtimeSocketBind(mode?: "ro" | "rw"): string {
+  const target = "/var/run/docker.sock";
+  return `\${${CONTAINER_SOCKET_ENV}:-/var/run/docker.sock}:${target}${mode ? `:${mode}` : ""}`;
 }
 
 /**
@@ -116,7 +142,7 @@ export function getTorNetworkConfig(
   return {
     networks: {
       default: {},
-      [DOCKER_NETWORK.name]: {
+      [TOR_PROXY_NETWORK.name]: {
         ipv4_address: ipv4Address,
         ...(aliases ? { aliases } : {}),
       },
@@ -137,7 +163,7 @@ export function getTorClientNetworkConfig(
   return {
     networks: {
       default: {},
-      [DOCKER_NETWORK.name]: aliases ? { aliases } : {},
+      [TOR_PROXY_NETWORK.name]: aliases ? { aliases } : {},
     },
   };
 }

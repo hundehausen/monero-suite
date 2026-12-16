@@ -1,6 +1,20 @@
-// Centralized constants for the Monero Suite Docker configuration generator.
+// Centralized constants for the Monero Suite configuration generator.
 // All network IPs, ports, and image references live here to avoid
 // scattered magic values across service hooks.
+
+// Label added to every generated service so orchestration tools (Traefik and
+// the installer's Podman status check) can identify this stack regardless of
+// which Compose provider or container runtime created it.
+export const PROJECT_LABEL_KEY = "org.monerosuite.project" as const;
+
+// Environment variable consumed by Compose to locate the runtime socket on the
+// host. The container always sees it at /var/run/docker.sock.
+export const CONTAINER_SOCKET_ENV = "MONERO_SUITE_CONTAINER_SOCKET" as const;
+
+export const CONTAINER_RUNTIME_SOCKETS = {
+  docker: "/var/run/docker.sock",
+  podman: "/run/podman/podman.sock",
+} as const;
 
 // Compose project name. The generated compose file declares it as `name:`,
 // which is what `docker compose` uses unless COMPOSE_PROJECT_NAME overrides it.
@@ -11,11 +25,11 @@ export const COMPOSE_PROJECT_NAME = "monero-suite" as const;
 // keeps the two in sync. Traefik needs the real Docker network name to pick a
 // backend address: without it, a container on several networks gets a
 // randomly chosen one.
-export const DEFAULT_DOCKER_NETWORK_NAME =
+export const DEFAULT_COMPOSE_NETWORK_NAME =
   `${COMPOSE_PROJECT_NAME}_default` as const;
 
-// Docker network configuration for Tor proxy mode
-export const DOCKER_NETWORK = {
+// Compose network configuration for Tor proxy mode
+export const TOR_PROXY_NETWORK = {
   name: "tor-proxy",
   subnet: "172.28.1.0/24",
   // Dynamic clients draw from .64-.127. Static pins stay at .2-.5 and
@@ -100,25 +114,26 @@ export const DEFAULT_WALLET_RPC_PASSWORD = "changeme";
 // explicitly or the baked-in list is unused.
 export const MONEROD_BAN_LIST_PATH = "/home/monero/ban_list.txt" as const;
 
-// Docker image references.
+// Container image references. Images are fully qualified so Linux runtimes
+// such as Podman do not prompt for a registry short-name resolution.
 // Using :latest tags is intentional — users often run Watchtower for
 // automatic updates, and pinned versions would require manual bumps.
 // Traefik is the exception: it is pinned to the v3 major because a major
 // upgrade changes the configuration format and would break a generated
 // stack on the next Watchtower pull. Minor updates still flow.
-export const DOCKER_IMAGES = {
+export const CONTAINER_IMAGES = {
   monerod: "ghcr.io/sethforprivacy/simple-monerod:latest",
   moneroWalletRpc: "ghcr.io/sethforprivacy/simple-monero-wallet-rpc:latest",
   p2pool: "ghcr.io/sethforprivacy/p2pool:latest",
   tor: "ghcr.io/hundehausen/tor-hidden-service:latest",
-  traefik: "traefik:v3",
-  grafana: "grafana/grafana:latest",
-  prometheus: "prom/prometheus:latest",
-  monerodExporter: "lalanza808/exporter:1.0.0",
-  nodemapper: "lalanza808/nodemapper:1.0.4",
+  traefik: "docker.io/library/traefik:v3",
+  grafana: "docker.io/grafana/grafana:latest",
+  prometheus: "docker.io/prom/prometheus:latest",
+  monerodExporter: "docker.io/lalanza808/exporter:1.0.0",
+  nodemapper: "docker.io/lalanza808/nodemapper:1.0.4",
   watchtower: "ghcr.io/nicholas-fedor/watchtower:latest",
   xmrig: "ghcr.io/metal3d/xmrig:latest",
-  portainer: "portainer/portainer-ce:latest",
+  portainer: "docker.io/portainer/portainer-ce:latest",
   cuprate: "ghcr.io/hundehausen/cuprate-docker:latest",
   monerodFcmpStressnet: "ghcr.io/hundehausen/monero-fcmp-docker:latest",
   moneroLws: "ghcr.io/vtnerd/monero-lws:latest",

@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { TorProxyMode, torProxyModes } from "@/hooks/use-services";
 import { Alert, Checkbox, Code, SegmentedControl, Text, Stack, Divider } from "@mantine/core";
-import { useServicesContext, useTorState, useNetworkModeState, useMonerodState } from "@/hooks/services-context";
+import { useServicesContext, useContainerRuntimeState, useTorState, useNetworkModeState, useMonerodState } from "@/hooks/services-context";
 import ExplainingLabel from "../ExplainingLabel";
 import ServiceCard from "./ServiceCard";
 
@@ -42,7 +42,9 @@ const TorSection = () => {
     setIsGlobalTorProxy,
   } = useTorState();
   const { networkMode } = useNetworkModeState();
+  const { containerRuntime } = useContainerRuntimeState();
   const { anonymousInbound } = useMonerodState();
+  const compose = `${containerRuntime} compose`;
 
   // Only show global tor proxy option when in local network mode
   const isLocalNetworkMode = networkMode === "local";
@@ -140,8 +142,8 @@ const TorSection = () => {
             />
 
             {torProxyMode !== torProxyModes.none && (
-              <Alert variant="light" color="blue" title="Docker Network" mt="sm">
-                Enabling the Tor proxy creates a dedicated Docker network with static IPs so services can communicate through the Tor SOCKS proxy. Fixed IPs are used because DNS resolution is not available with the proxy flag in monerod.
+              <Alert variant="light" color="blue" title="Container Network" mt="sm">
+                Enabling the Tor proxy creates a dedicated container network with static IPs so services can communicate through the Tor SOCKS proxy. Fixed IPs are used because DNS resolution is not available with the proxy flag in monerod.
               </Alert>
             )}
 
@@ -152,7 +154,7 @@ const TorSection = () => {
                 checked={isGlobalTorProxy}
                 label={
                   <ExplainingLabel
-                    label="Make Tor proxy available outside Docker network"
+                    label="Make Tor proxy available outside container network"
                     explanation="This will bind the SOCKS5 port of the Tor service to all network interfaces of the host, making it accessible from other devices on your local network. This option is only available when you're behind NAT. Do not use this option if your host is part of a public network."
                   />
                 }
@@ -188,9 +190,9 @@ const TorSection = () => {
                         label="Monerod Mainnet (P2P Anonymous Inbound)"
                         explanation={
                           "Creates a hidden service for monerod P2P traffic on port 18084, allowing other Tor nodes to peer with your node anonymously. "
-                          + "After first deployment, run `docker logs tor` to find the generated .onion address. "
+                          + `After first deployment, run \`${compose} logs tor\` to find the generated .onion address. `
                           + "Then set the monerod flag --anonymous-inbound=<your_onion_address>.onion:18084,127.0.0.1:18084 "
-                          + "in the Anonymous Inbound field under Monerod Advanced Settings > Tor/I2P, and redeploy with `docker compose up -d`."
+                          + `in the Anonymous Inbound field under Monerod Advanced Settings > Tor/I2P, and redeploy with \`${compose} up -d\`.`
                         }
                       />
                     }
@@ -199,9 +201,9 @@ const TorSection = () => {
                   {hsMonerodP2P && anonymousInbound.trim().length === 0 && (
                     <Alert variant="light" color="yellow" title="P2P Hidden Service Accepts No Connections Yet">
                       monerod will not listen on port 18084 until an Anonymous Inbound value is set. After your first deployment,
-                      run <Code>docker logs tor</Code> to find the generated .onion address, then paste it into{" "}
+                      run <Code>{compose} logs tor</Code> to find the generated .onion address, then paste it into{" "}
                       <strong>Monerod Advanced Settings &gt; Tor/I2P &gt; Anonymous Inbound</strong> in the format{" "}
-                      <Code>&lt;onion&gt;:18084,127.0.0.1:18084</Code>, and redeploy with <Code>docker compose up -d</Code>.
+                      <Code>&lt;onion&gt;:18084,127.0.0.1:18084</Code>, and redeploy with <Code>{compose} up -d</Code>.
                     </Alert>
                   )}
                   {!hsMonerodP2P && anonymousInbound.trim().length > 0 && (
@@ -258,7 +260,7 @@ const TorSection = () => {
             </Stack>
             {isHiddenServices && (
               <Text size="sm" mt="xs">
-                Use <Code>docker logs tor</Code> to get generated onion
+                Use <Code>{compose} logs tor</Code> to get generated onion
                 addresses, after the container has started.
               </Text>
             )}

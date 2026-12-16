@@ -35,6 +35,14 @@ describe("createMoneroWalletRpcService", () => {
 
     expect(c.command).toContain("--wallet-dir=/home/monero/wallet");
     expect(c.volumes).toContain("monero-wallet-rpc-data:/home/monero");
+    expect(
+      (svc.code["monero-wallet-rpc"] as { healthcheck?: unknown }).healthcheck
+    ).toEqual({
+      test: "/healthcheck.sh || exit 1",
+      interval: "30s",
+      timeout: "10s",
+      start_period: "60s",
+    });
     expect(svc.code["wallet-rpc-vol-chown"]).toBeUndefined();
     expect(c.depends_on).toBeUndefined();
   });

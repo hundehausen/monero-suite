@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { PRISM_TRAEFIK_DEFAULT_DOMAIN } from "@/lib/constants";
+import { containerRuntimes } from "@/lib/service-types";
 import {
   domainSchema,
   hostPortSchema,
@@ -22,6 +23,10 @@ import {
 } from "@/lib/service-generators/monerod";
 
 const architectureSchema = z.enum(["linux/amd64", "linux/arm64"]);
+const containerRuntimeSchema = z.enum([
+  containerRuntimes.docker,
+  containerRuntimes.podman,
+]);
 const networkModeSchema = z.enum(["exposed", "local"]);
 const p2PoolModeSchema = z.enum(["none", "mini", "full", "nano"]);
 const miningModeSchema = z.enum(["none", "xmrig", "p2pool"]);
@@ -156,6 +161,7 @@ export const serviceToggleSchema = z.object({
 export const fullConfigSchema = z
   .object({
     architecture: architectureSchema,
+    containerRuntime: containerRuntimeSchema.default(containerRuntimes.docker),
     networkMode: networkModeSchema,
     firewallMode: z.enum(["auto", "on", "off"]),
     upgradeSystemPackages: z.boolean(),

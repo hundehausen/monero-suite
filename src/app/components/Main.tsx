@@ -11,7 +11,7 @@ import { ServiceEditorProvider } from "./services/ServiceCard";
 import { availableServices, isEnabled } from "./services/sections";
 import classes from "./StackSummary.module.css";
 import {
-  generateDockerComposeFile,
+  generateComposeFile,
   generateBashScriptFile,
   generateBashPreview,
   generateEnvFile,
@@ -98,20 +98,24 @@ export default function Main() {
     [config]
   );
 
-  const dockerCompose = useMemo(() => generateDockerComposeFile(checkedServices), [checkedServices]);
+  const compose = useMemo(() => generateComposeFile(checkedServices), [checkedServices]);
   const serviceBashCommands = useMemo(
     () => generateBashScriptFile(checkedServices),
     [checkedServices]
   );
-  const envString = useMemo(() => generateEnvFile(checkedServices), [checkedServices]);
+  const { containerRuntime } = stateFunctions;
+  const envString = useMemo(
+    () => generateEnvFile(checkedServices, containerRuntime),
+    [checkedServices, containerRuntime]
+  );
   const isExposed = stateFunctions.networkMode === networkModes.exposed;
   const firewallPorts = useMemo(() => getFirewallPorts(checkedServices), [checkedServices]);
-  const dockerComposeYaml = useMemo(() => stringify(dockerCompose), [dockerCompose]);
+  const composeYaml = useMemo(() => stringify(compose), [compose]);
 
   const upgradeSystemPackages = stateFunctions.upgradeSystemPackages;
   const bashCommands = useMemo(
-    () => generateBashPreview(checkedServices, upgradeSystemPackages),
-    [checkedServices, upgradeSystemPackages]
+    () => generateBashPreview(checkedServices, upgradeSystemPackages, containerRuntime),
+    [checkedServices, upgradeSystemPackages, containerRuntime]
   );
   const installHints = useMemo(
     () => installScriptHintsFromConfig(config),
@@ -120,7 +124,7 @@ export default function Main() {
   const installPhases = useMemo(
     () =>
       generateInstallationScriptPhases(
-        dockerComposeYaml,
+        composeYaml,
         serviceBashCommands,
         envString || undefined,
         isExposed,
@@ -129,7 +133,7 @@ export default function Main() {
         installHints
       ),
     [
-      dockerComposeYaml,
+      composeYaml,
       serviceBashCommands,
       envString,
       isExposed,
@@ -150,9 +154,10 @@ export default function Main() {
         envString,
         installHints.configureFirewall,
         firewallPorts,
-        upgradeSystemPackages
+        upgradeSystemPackages,
+        containerRuntime
       ),
-    [checkedServices, envString, installHints, firewallPorts, upgradeSystemPackages]
+    [checkedServices, envString, installHints, firewallPorts, upgradeSystemPackages, containerRuntime]
   );
 
   const {
@@ -175,6 +180,7 @@ export default function Main() {
     verboseInstallationCommand,
     currentConfigIsUploaded,
     isUploading,
+    containerRuntime,
     onGenerate: handleScriptGeneration,
   };
 
@@ -185,7 +191,7 @@ export default function Main() {
         <Selection openAdvanced={openAdvanced} firewallPorts={firewallPorts} />
         <StackSummary
           selected={selected}
-          containerCount={Object.keys(dockerCompose.services ?? {}).length}
+          containerCount={Object.keys(compose.services ?? {}).length}
           review={setReview}
           clearComparison={() => setBaseline(null)}
           openAdvanced={openAdvanced}
@@ -204,7 +210,7 @@ export default function Main() {
       >
         <Preview
           initialTab={review ?? "install-script"}
-          composeYaml={dockerComposeYaml}
+          composeYaml={composeYaml}
           bashCommands={bashCommands}
           envString={envString}
           install={install}

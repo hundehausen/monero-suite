@@ -10,8 +10,8 @@ import {
   rpcLoginSchema,
   moneroAddressSchema,
 } from "@/lib/schemas";
-import { DOCKER_IMAGES, MONEROD_BAN_LIST_PATH, MONEROD_PORTS, SERVICE_IPS } from "@/lib/constants";
-import { getTraefikConfig, getPortBinding, getP2pPortBinding, getTorNetworkConfig, hostBind } from "@/lib/docker-helpers";
+import { CONTAINER_IMAGES, MONEROD_BAN_LIST_PATH, MONEROD_PORTS, SERVICE_IPS } from "@/lib/constants";
+import { getTraefikConfig, getPortBinding, getP2pPortBinding, getTorNetworkConfig, hostBind, moneroHealthcheck } from "@/lib/container-helpers";
 import { stackNeedsZmq } from "@/lib/stack-needs-zmq";
 import type { FullConfig } from "@/lib/config-schema";
 import { shouldConfigureFirewall } from "@/lib/firewall";
@@ -244,7 +244,7 @@ export const createMonerodService = (
       : undefined,
     code: {
       monerod: {
-        image: DOCKER_IMAGES.monerod,
+        image: CONTAINER_IMAGES.monerod,
         restart: "unless-stopped",
         container_name: "monerod",
         volumes: [
@@ -264,9 +264,11 @@ export const createMonerodService = (
               },
             }
             : undefined,
-        // No healthcheck override: rely on the image's built-in HEALTHCHECK
-        // (/healthcheck.sh), which reads --rpc-bind-port and --rpc-login from
-        // the daemon's own cmdline and validates the get_height response body.
+        // Declare the image's own /healthcheck.sh explicitly so Compose
+        // providers on every runtime can honour service_healthy. The script
+        // reads --rpc-bind-port and --rpc-login from the daemon's cmdline and
+        // validates the get_height response body.
+        healthcheck: moneroHealthcheck(),
         ...getTorNetworkConfig(attachTorNet, SERVICE_IPS.monerod),
         command: [
           "--rpc-restricted-bind-ip=0.0.0.0",

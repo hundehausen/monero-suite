@@ -50,6 +50,8 @@ services:
     volumes:
       - portainer_data:/data
       - /var/run/docker.sock:/var/run/docker.sock
+      - \${MONERO_SUITE_CONTAINER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
+      - /run/podman/podman.sock:/var/run/docker.sock
   xmrig:
     volumes:
       - /lib/modules:/lib/modules
@@ -110,6 +112,10 @@ describe("add_selinux_z_to_bind_mounts", () => {
     expect(out).toContain("- /dev/null:/home/p2pool/.p2pool/p2pool.log:rw\n");
     expect(out).toContain("- /dev/hugepages:/dev/hugepages:rw\n");
     expect(out).toContain("- /var/run/docker.sock:/var/run/docker.sock\n");
+    expect(out).toContain(
+      "- ${MONERO_SUITE_CONTAINER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock\n"
+    );
+    expect(out).toContain("- /run/podman/podman.sock:/var/run/docker.sock\n");
     expect(out).toContain("- /lib/modules:/lib/modules\n");
 
     expect(out).toContain("- --zmq-pub=tcp://0.0.0.0:18083\n");

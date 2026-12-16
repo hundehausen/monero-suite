@@ -1,7 +1,7 @@
 import { Service, architectures, networkModes, torProxyModes } from "@/lib/service-types";
 import { safeParse, pathSchema } from "@/lib/schemas";
-import { DOCKER_IMAGES, MONEROD_BAN_LIST_PATH, MONEROD_STAGENET_PORTS, SERVICE_IPS } from "@/lib/constants";
-import { getTraefikConfig, getPortBinding, getP2pPortBinding, getTorNetworkConfig, hostBind } from "@/lib/docker-helpers";
+import { CONTAINER_IMAGES, MONEROD_BAN_LIST_PATH, MONEROD_STAGENET_PORTS, SERVICE_IPS } from "@/lib/constants";
+import { getTraefikConfig, getPortBinding, getP2pPortBinding, getTorNetworkConfig, hostBind } from "@/lib/container-helpers";
 import type { FullConfig } from "@/lib/config-schema";
 import { shouldConfigureFirewall } from "@/lib/firewall";
 import { CERT_RESOLVER_NAME } from "./traefik";
@@ -37,7 +37,7 @@ export const createMonerodStagenetService = (
       : undefined,
     code: {
       "monerod-stagenet": {
-        image: DOCKER_IMAGES.monerod,
+        image: CONTAINER_IMAGES.monerod,
         restart: "unless-stopped",
         container_name: "monerod-stagenet",
         volumes: [

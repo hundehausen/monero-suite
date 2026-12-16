@@ -9,7 +9,7 @@ test("phone can switch to manual install from the stack bar", async ({ page }) =
   await expect(page.getByText("~285 GB")).toBeInViewport();
   await page.getByRole("button", { name: "Manual", exact: true }).click();
   await page.getByRole("button", { name: "Get manual files" }).click();
-  await expect(page.getByRole("tab", { name: "Docker Compose" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tab", { name: "Compose" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("button", { name: "Download docker-compose.yml" })).toBeEnabled();
   await page.getByRole("tab", { name: "Bash" }).click();
   await expect(page.getByRole("tabpanel", { name: "Bash" })).toContainText("docker compose up -d");

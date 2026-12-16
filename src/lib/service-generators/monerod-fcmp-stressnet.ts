@@ -1,10 +1,10 @@
 import { Service, architectures, networkModes } from "@/lib/service-types";
 import {
-  DOCKER_IMAGES,
+  CONTAINER_IMAGES,
   MONEROD_BAN_LIST_PATH,
   MONEROD_FCMP_STRESSNET_PORTS,
 } from "@/lib/constants";
-import { getPortBinding, getP2pPortBinding } from "@/lib/docker-helpers";
+import { getPortBinding, getP2pPortBinding } from "@/lib/container-helpers";
 import type { FullConfig } from "@/lib/config-schema";
 import { shouldConfigureFirewall } from "@/lib/firewall";
 
@@ -31,7 +31,7 @@ export const createMonerodFcmpStressnetService = (
     },
     code: {
       "monerod-fcmp-stressnet": {
-        image: DOCKER_IMAGES.monerodFcmpStressnet,
+        image: CONTAINER_IMAGES.monerodFcmpStressnet,
         restart: "unless-stopped",
         container_name: "monerod-fcmp-stressnet",
         volumes: ["bitmonero-fcmp-stressnet:/home/monero/.bitmonero"],

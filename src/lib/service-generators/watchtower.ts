@@ -3,10 +3,12 @@ import {
   architectures,
   watchtowerUpdateFrequencies,
   watchtowerCooldownDelays,
+  containerRuntimes,
   type WatchtowerUpdateFrequency,
   type WatchtowerCooldownDelay,
 } from "@/lib/service-types";
-import { DOCKER_IMAGES } from "@/lib/constants";
+import { CONTAINER_IMAGES } from "@/lib/constants";
+import { runtimeSocketBind } from "@/lib/container-helpers";
 import type { FullConfig } from "@/lib/config-schema";
 
 export const WATCHTOWER_POLL_INTERVAL_SECONDS = {
@@ -28,16 +30,17 @@ export const createWatchtowerService = (
   const cooldownDelay = watchtowerCooldownDelayEnv(
     config.services.watchtowerCooldownDelay
   );
+  const isPodman = config.containerRuntime === containerRuntimes.podman;
   return {
     name: "Watchtower",
     description:
-      "Automatically updates your Docker containers when new image versions are available. Keeps your Monero software up-to-date without manual intervention.",
+      "Automatically updates your containers when new image versions are available. Keeps your Monero software up-to-date without manual intervention.",
     checked: config.services.isWatchtower,
     required: false,
     architecture: [architectures.linuxAmd, architectures.linuxArm],
     code: {
       watchtower: {
-        image: DOCKER_IMAGES.watchtower,
+        image: CONTAINER_IMAGES.watchtower,
         container_name: "watchtower",
         restart: "unless-stopped",
         environment: {
@@ -47,8 +50,15 @@ export const createWatchtowerService = (
           ...(cooldownDelay !== undefined
             ? { WATCHTOWER_COOLDOWN_DELAY: cooldownDelay }
             : {}),
+          ...(isPodman
+            ? {
+                WATCHTOWER_DISABLE_MEMORY_SWAPPINESS: true,
+                WATCHTOWER_CPU_COPY_MODE: "auto",
+              }
+            : {}),
         },
-        volumes: ["/var/run/docker.sock:/var/run/docker.sock"],
+        ...(isPodman ? { security_opt: ["label=disable"] } : {}),
+        volumes: [runtimeSocketBind()],
       },
     },
   };

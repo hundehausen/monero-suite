@@ -49,6 +49,14 @@ export const torProxyModes = {
 
 export type TorProxyMode = (typeof torProxyModes)[keyof typeof torProxyModes];
 
+export const containerRuntimes = {
+  docker: "docker",
+  podman: "podman",
+} as const;
+
+export type ContainerRuntime =
+  (typeof containerRuntimes)[keyof typeof containerRuntimes];
+
 export const architectures = {
   linuxAmd: "linux/amd64",
   linuxArm: "linux/arm64",

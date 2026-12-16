@@ -7,8 +7,8 @@ import {
   torProxyModes,
 } from "@/lib/service-types";
 import { safeParse, moneroAddressSchema } from "@/lib/schemas";
-import { DOCKER_IMAGES, P2POOL_PORTS, MONEROD_PORTS, SERVICE_IPS } from "@/lib/constants";
-import { getPortBinding, getTorNetworkConfig } from "@/lib/docker-helpers";
+import { CONTAINER_IMAGES, P2POOL_PORTS, MONEROD_PORTS, SERVICE_IPS } from "@/lib/constants";
+import { getPortBinding, getTorNetworkConfig } from "@/lib/container-helpers";
 import type { FullConfig } from "@/lib/config-schema";
 import { shouldConfigureFirewall } from "@/lib/firewall";
 import type { GenerationCtx } from "./ctx";
@@ -59,7 +59,7 @@ export const createP2PoolService = (
         : undefined,
     code: {
       [p2PoolContainerName]: {
-        image: DOCKER_IMAGES.p2pool,
+        image: CONTAINER_IMAGES.p2pool,
         restart: "unless-stopped",
         container_name: p2PoolContainerName,
         tty: true,

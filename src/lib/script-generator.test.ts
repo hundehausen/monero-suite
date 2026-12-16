@@ -352,7 +352,7 @@ describe("generateInstallationScriptPhases", () => {
     const phases = phasesWith("GF_SECURITY_ADMIN_PASSWORD=secret\n", CUPRATE_BASH_COMMANDS);
     const byId = Object.fromEntries(phases.map((phase) => [phase.id, phase.code]));
     expect(byId.helpers).not.toContain("# Main execution");
-    expect(byId.system).toContain("install_docker");
+    expect(byId.system).toContain("install_runtime");
     expect(byId.compose).toContain("MONERO_COMPOSE_EOF");
     expect(byId.env).toContain("GF_SECURITY_ADMIN_PASSWORD=secret");
     expect(byId.services).toContain("Cuprated.toml");
@@ -368,7 +368,37 @@ describe("generateInstallationScriptPhases", () => {
     );
     const byId = Object.fromEntries(phases.map((phase) => [phase.id, phase.code]));
     expect(byId.compose).toContain("--rpc-login=user:pa$$word");
-    expect(byId.compose).not.toContain("DOCKER_COMPOSE_CONTENT");
+    expect(byId.compose).not.toContain("COMPOSE_CONTENT");
     expect(byId.env).toContain("PW=pa$&x");
+  });
+});
+
+
+describe("generateInstallationScript container runtime", () => {
+  it("defaults to Docker when no runtime hint is supplied", () => {
+    const script = sampleScript();
+    expect(script).toContain('CONTAINER_RUNTIME="docker"');
+    expect(script).not.toContain("CONTAINER_RUNTIME_PLACEHOLDER");
+  });
+
+  it("renders the Podman installer, socket service, and graph root probe", () => {
+    const config = makeFullConfig({ containerRuntime: "podman" });
+    const script = generateInstallationScript(
+      "services: {}\n",
+      "",
+      "MONERO_SUITE_CONTAINER_SOCKET=/run/podman/podman.sock\n",
+      false,
+      "",
+      false,
+      installScriptHintsFromConfig(config)
+    );
+    expect(script).toContain('CONTAINER_RUNTIME="podman"');
+    expect(script).toContain("install_runtime");
+    expect(script).toContain("pkg_install podman podman-compose");
+    expect(script).toContain("systemctl enable --now podman.socket");
+    expect(script).toContain("{{.Store.GraphRoot}}");
+    expect(script).toContain("$SUDO podman compose");
+    expect(script).toContain("MONERO_SUITE_CONTAINER_SOCKET=/run/podman/podman.sock");
+    expect(script).not.toContain("CONTAINER_RUNTIME_PLACEHOLDER");
   });
 });

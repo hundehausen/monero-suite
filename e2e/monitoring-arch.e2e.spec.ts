@@ -9,10 +9,10 @@ const MONITORING_IMAGES = [
 
 async function composeYaml(page: Page): Promise<string> {
   await page.getByRole("button", { name: "Preview files" }).click();
-  const tab = page.getByRole("tab", { name: /Docker Compose/i });
+  const tab = page.getByRole("tab", { name: /^Compose$/i });
   await expect(tab).toHaveAttribute("aria-selected", "true");
   const yaml = await page
-    .getByRole("tabpanel", { name: /Docker Compose/i })
+    .getByRole("tabpanel", { name: /^Compose$/i })
     .locator("code")
     .allInnerTexts();
   await page.keyboard.press("Escape");

@@ -103,6 +103,9 @@ teardown() {
 trap teardown EXIT
 
 require_file "${INSTALL_SH}"
+# Isolated e2e runs must exercise the default ban list, never a disabled one.
+grep -q -- '--ban-list=/home/monero/ban_list.txt' "${INSTALL_SH}" \
+  || die "install.sh must include --ban-list=/home/monero/ban_list.txt"
 mkdir -p "${ARTIFACTS_DIR}"
 : >"${RUN_LOG}"
 

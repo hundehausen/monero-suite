@@ -9,7 +9,7 @@ export const servicesList = [
   { value: "monero-lws", key: "monero-lws", label: "Light Wallet Server", description: "Scan for wallet transactions", sprite: 5, keywords: "lws" },
   { value: "moneropay", key: "moneropay", label: "MoneroPay", description: "Accept Monero payments", sprite: 6, keywords: "gateway wallet rpc" },
   { value: "traefik", key: "traefik", label: "Traefik", description: "Reverse proxy with TLS", sprite: 7, keywords: "domain example.com https" },
-  { value: "portainer", key: "portainer", label: "Portainer", description: "Manage Docker in a browser", sprite: 8, keywords: "containers" },
+  { value: "portainer", key: "portainer", label: "Portainer", description: "Manage containers in a browser", sprite: 8, keywords: "containers" },
   { value: "watchtower", key: "watchtower", label: "Watchtower", description: "Automatic container updates", sprite: 9, keywords: "docker" },
   { value: "stagenet-node", key: "monerod-stagenet", label: "Stagenet node", description: "Test apps on Monero stagenet", sprite: 10, keywords: "development" },
   { value: "cuprate-node", key: "cuprate", label: "Cuprate", description: "Experimental Rust node", sprite: 11, keywords: "alternative" },
