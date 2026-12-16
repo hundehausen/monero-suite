@@ -19,6 +19,7 @@ const CANNED_URL =
   "&isMoneroPublicNode=false" +
   "&moneroNodeDomain=node.example.com" +
   "&moneroNodeNoLogs=true" +
+  "&banList=%2Fhome%2Fmonero%2Fban_list.txt" +
   "&offlineMode=true" +
   "&isStagenetNode=false" +
   "&isCuprateEnabled=false" +
@@ -55,7 +56,7 @@ test.describe("install artifact e2e", () => {
     await page.getByRole("button", { name: "Review & install" }).click();
     await expect(page.getByRole("tab", { name: /Install script/i })).toHaveAttribute("aria-selected", "true");
 
-    await page.getByRole("tab", { name: /Docker Compose/i }).click();
+    await page.getByRole("tab", { name: /^Compose$/i }).click();
     const composeDownloadPromise = page.waitForEvent("download");
     await page
       .getByRole("button", { name: "Download docker-compose.yml" })
@@ -106,6 +107,7 @@ test.describe("install artifact e2e", () => {
     expect(installContents).toContain("MONERO_COMPOSE_EOF");
     expect(installContents).toContain("monerod");
     expect(installContents).toContain("--offline");
+    expect(installContents).toContain("--ban-list=/home/monero/ban_list.txt");
     expect(installContents).toContain('docker compose "$@" </dev/null');
     expect(installContents).toContain("run_compose up -d");
     expect(installContents).not.toContain("--wait");
@@ -122,6 +124,7 @@ test.describe("install artifact e2e", () => {
     expect(installContents).toContain("GF_SECURITY_ADMIN_USER");
 
     const composeContents = fs.readFileSync(composePath, "utf8");
+    expect(composeContents).toContain("--ban-list=/home/monero/ban_list.txt");
     expect(composeContents).toContain("container_name: grafana");
     expect(composeContents).toContain("container_name: prometheus");
     expect(composeContents).toContain("container_name: monerod_exporter");

@@ -4,8 +4,16 @@ import { fullConfigSchema } from "./config-schema";
 import { makeFullConfig } from "./make-full-config";
 
 describe("makeFullConfig", () => {
+  it("defaults to the Docker container runtime", () => {
+    expect(makeFullConfig().containerRuntime).toBe("docker");
+    expect(makeFullConfig({ containerRuntime: "podman" }).containerRuntime).toBe("podman");
+  });
+
   it("returns a schema-valid default config", () => {
     expect(fullConfigSchema.validate(makeFullConfig())).toBe(true);
+    const legacy = { ...makeFullConfig() } as Record<string, unknown>;
+    delete legacy.containerRuntime;
+    expect(fullConfigSchema.parse(legacy).containerRuntime).toBe("docker");
   });
 
   it("defaults upgradeSystemPackages to off", () => {

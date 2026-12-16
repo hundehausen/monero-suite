@@ -10,7 +10,7 @@ import {
   generateAllServices,
 } from "@/lib/service-generators";
 import {
-  generateDockerComposeFile,
+  generateComposeFile,
   generateEnvFile,
   generateBashScriptFile,
   getFirewallPorts,
@@ -32,10 +32,10 @@ export async function uploadInstallScript(
     filterServicesByArchitecture(services, parsed.architecture)
   ).filter((service) => service.checked !== false && service.checked !== "none");
 
-  const dockerCompose = generateDockerComposeFile(checkedServices);
-  const dockerComposeYaml = stringify(dockerCompose);
+  const compose = generateComposeFile(checkedServices);
+  const composeYaml = stringify(compose);
 
-  const envString = generateEnvFile(checkedServices);
+  const envString = generateEnvFile(checkedServices, parsed.containerRuntime);
 
   const bashCommands = generateBashScriptFile(checkedServices);
 
@@ -43,7 +43,7 @@ export async function uploadInstallScript(
   const firewallPorts = getFirewallPorts(checkedServices);
 
   const script = generateInstallationScript(
-    dockerComposeYaml,
+    composeYaml,
     bashCommands,
     envString || undefined,
     isExposed,

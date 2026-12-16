@@ -27,7 +27,7 @@ export default function StackSummary({
   selected, containerCount, review, clearComparison, openAdvanced, hasPortCollision, missingAddress, missingDomain,
 }: SummaryProps) {
   const [method, setMethod] = useState<InstallMethod>("install-script");
-  const { services, stateFunctions: { isPrunedNode, isMoneroPublicNode } } = useServicesContext();
+  const { services, stateFunctions: { isPrunedNode, isMoneroPublicNode, containerRuntime } } = useServicesContext();
   const { edit } = useServiceEditor();
   const scripted = method === "install-script";
   const size = isPrunedNode ? blockchainGB.pruned : blockchainGB.full;
@@ -76,15 +76,15 @@ export default function StackSummary({
           <h3>Install method</h3>
           <div className={classes.methods}>
             <button aria-pressed={scripted} onClick={() => setMethod("install-script")}><LuTerminal />Install script</button>
-            <button aria-pressed={!scripted} onClick={() => setMethod("docker-compose")}><LuFiles />Manual</button>
+            <button aria-pressed={!scripted} onClick={() => setMethod("compose")}><LuFiles />Manual</button>
           </div>
           <p className={classes.note}>
             {scripted
-              ? "One script sets up Docker and starts all your services."
+              ? `One script sets up ${containerRuntime === "podman" ? "Podman" : "Docker"} and starts all your services.`
               : "Download your files together as a ZIP or save them individually."}
           </p>
           {reviewButton}
-          <button className={classes.preview} onClick={() => review(scripted ? "docker-compose" : "install-script")}>
+          <button className={classes.preview} onClick={() => review(scripted ? "compose" : "install-script")}>
             <LuCodeXml size={17} />{scripted ? "Preview files" : "Preview install script"}
           </button>
         </div>

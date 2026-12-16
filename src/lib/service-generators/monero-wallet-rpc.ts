@@ -1,6 +1,6 @@
 import { Service, architectures } from "@/lib/service-types";
-import { DOCKER_IMAGES, SERVICE_PORTS, MONEROD_PORTS } from "@/lib/constants";
-import { getPortBinding, getTorClientNetworkConfig } from "@/lib/docker-helpers";
+import { CONTAINER_IMAGES, SERVICE_PORTS, MONEROD_PORTS } from "@/lib/constants";
+import { getPortBinding, getTorClientNetworkConfig, moneroHealthcheck } from "@/lib/container-helpers";
 import type { FullConfig } from "@/lib/config-schema";
 
 export const createMoneroWalletRpcService = (
@@ -18,12 +18,13 @@ export const createMoneroWalletRpcService = (
   },
   code: {
     "monero-wallet-rpc": {
-      image: DOCKER_IMAGES.moneroWalletRpc,
+      image: CONTAINER_IMAGES.moneroWalletRpc,
       restart: "unless-stopped",
       container_name: "monero-wallet-rpc",
       ports: [getPortBinding(config.networkMode, SERVICE_PORTS.moneroWalletRpc)],
       volumes: ["monero-wallet-rpc-data:/home/monero"],
       ...getTorClientNetworkConfig(config.tor.torProxyMode),
+      healthcheck: moneroHealthcheck(),
       command: [
         `--daemon-address=monerod:${MONEROD_PORTS.rpcRestricted}`,
         "--trusted-daemon",

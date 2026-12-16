@@ -1,17 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { generateAllServices } from "@/lib/service-generators";
-import { generateDockerComposeFile } from "@/app/utils";
+import { generateComposeFile } from "@/app/utils";
 import type { FullConfig } from "@/lib/config-schema";
 import type { Service } from "@/lib/service-types";
 import { makeFullConfig, type DeepPartial } from "@/lib/make-full-config";
 import {
   COMPOSE_PROJECT_NAME,
-  DEFAULT_DOCKER_NETWORK_NAME,
-  DOCKER_IMAGES,
-  DOCKER_NETWORK,
+  DEFAULT_COMPOSE_NETWORK_NAME,
+  CONTAINER_IMAGES,
+  TOR_PROXY_NETWORK,
+  CONTAINER_SOCKET_ENV,
   MONEROD_PORTS,
   MONEROD_STAGENET_PORTS,
   P2POOL_PORTS,
+  PROJECT_LABEL_KEY,
   SERVICE_IPS,
   SERVICE_PORTS,
 } from "@/lib/constants";
@@ -88,6 +90,7 @@ type ContainerSpec = {
   security_opt?: string[];
   read_only?: boolean;
   tmpfs?: string[];
+  privileged?: boolean;
 };
 
 const cmd = (c: ContainerSpec): string[] =>
@@ -112,7 +115,7 @@ const torIpv4 = (spec: ContainerSpec): string | undefined => {
   const nets = spec.networks as
     | Record<string, { ipv4_address?: string }>
     | undefined;
-  return nets?.[DOCKER_NETWORK.name]?.ipv4_address;
+  return nets?.[TOR_PROXY_NETWORK.name]?.ipv4_address;
 };
 
 describe("monerod <-> p2pool connection", () => {
@@ -227,17 +230,22 @@ describe("monitoring stack connections", () => {
     expect(Object.keys(monitoring)).toEqual(
       expect.arrayContaining(["prometheus", "exporter", "nodemapper", "grafana"])
     );
-    expect(monitoring.exporter.image).toBe("lalanza808/exporter:1.0.0");
-    expect(monitoring.nodemapper.image).toBe("lalanza808/nodemapper:1.0.4");
+    expect(monitoring.exporter.image).toBe("docker.io/lalanza808/exporter:1.0.0");
+    expect(monitoring.nodemapper.image).toBe("docker.io/lalanza808/nodemapper:1.0.4");
   });
 
-  it("exporter/nodemapper wait for a healthy monerod, which relies on the image's built-in healthcheck", () => {
+  it("exporter/nodemapper wait for a healthy monerod with an explicit compose healthcheck", () => {
     expect(monitoring.exporter.depends_on?.monerod).toEqual({ condition: "service_healthy" });
     expect(monitoring.nodemapper.depends_on?.monerod).toEqual({ condition: "service_healthy" });
-    // No compose-level override: the upstream sethforprivacy/simple-monerod image
-    // ships its own HEALTHCHECK (/healthcheck.sh), which the exporters depend on.
+    // Declared explicitly because Podman does not always expose the image
+    // HEALTHCHECK; Compose providers would otherwise wait for healthy forever.
     const monerod = services.monerod.code.monerod as ContainerSpec;
-    expect(monerod.healthcheck).toBeUndefined();
+    expect(monerod.healthcheck).toEqual({
+      test: "/healthcheck.sh || exit 1",
+      interval: "30s",
+      timeout: "10s",
+      start_period: "60s",
+    });
   });
 
   it("grafana is reachable on its service port and wired to the prometheus datasource name", () => {
@@ -295,10 +303,10 @@ describe("tor connections", () => {
     expect(torIpv4(tor)).toBe(SERVICE_IPS.tor);
     expect(torIpv4(services.monitoring.code.prometheus as ContainerSpec)).toBeUndefined();
 
-    const compose = generateDockerComposeFile(checkedServicesOf(config));
+    const compose = generateComposeFile(checkedServicesOf(config));
     const networks = compose.networks as Record<string, { ipam?: { config?: Array<{ subnet?: string; ip_range?: string }> } }>;
-    expect(networks[DOCKER_NETWORK.name]?.ipam?.config?.[0]?.subnet).toBe(DOCKER_NETWORK.subnet);
-    expect(networks[DOCKER_NETWORK.name]?.ipam?.config?.[0]?.ip_range).toBe(DOCKER_NETWORK.ipRange);
+    expect(networks[TOR_PROXY_NETWORK.name]?.ipam?.config?.[0]?.subnet).toBe(TOR_PROXY_NETWORK.subnet);
+    expect(networks[TOR_PROXY_NETWORK.name]?.ipam?.config?.[0]?.ip_range).toBe(TOR_PROXY_NETWORK.ipRange);
     expect(torIpv4(compose.services?.monerod as ContainerSpec)).toBe(SERVICE_IPS.monerod);
   });
 
@@ -333,7 +341,7 @@ describe("tor connections", () => {
     );
     const proxyGrafana = proxyOnly.monitoring.code.grafana as ContainerSpec;
     const proxyNets = proxyGrafana.networks as Record<string, { ipv4_address?: string }>;
-    expect(proxyNets[DOCKER_NETWORK.name]).toEqual({ aliases: ["grafana"] });
+    expect(proxyNets[TOR_PROXY_NETWORK.name]).toEqual({ aliases: ["grafana"] });
 
     const both = generateAllServices(
       makeConfig({
@@ -354,7 +362,7 @@ describe("tor connections", () => {
     const tor = services.tor.code.tor as ContainerSpec;
     const torNetworks = tor.networks as Record<string, { ipv4_address?: string }>;
 
-    expect(torNetworks[DOCKER_NETWORK.name].ipv4_address).toBe(SERVICE_IPS.tor);
+    expect(torNetworks[TOR_PROXY_NETWORK.name].ipv4_address).toBe(SERVICE_IPS.tor);
     expect(monerodCmd).toContain(`--proxy=${SERVICE_IPS.tor}:${SERVICE_PORTS.torSocks}`);
     expect(monerodCmd.some((a) => a.startsWith(`--tx-proxy=tor,${SERVICE_IPS.tor}:${SERVICE_PORTS.torSocks}`))).toBe(true);
   });
@@ -369,12 +377,12 @@ describe("tor connections", () => {
   });
 
   it("all static service IPs sit inside the subnet and outside the dynamic pool", () => {
-    expect(cidrContains(DOCKER_NETWORK.ipRange, "172.28.1.64")).toBe(true);
-    expect(cidrContains(DOCKER_NETWORK.ipRange, "172.28.1.127")).toBe(true);
-    expect(cidrContains(DOCKER_NETWORK.ipRange, "172.28.1.128")).toBe(false);
+    expect(cidrContains(TOR_PROXY_NETWORK.ipRange, "172.28.1.64")).toBe(true);
+    expect(cidrContains(TOR_PROXY_NETWORK.ipRange, "172.28.1.127")).toBe(true);
+    expect(cidrContains(TOR_PROXY_NETWORK.ipRange, "172.28.1.128")).toBe(false);
     for (const ip of Object.values(SERVICE_IPS)) {
-      expect(cidrContains(DOCKER_NETWORK.subnet, ip)).toBe(true);
-      expect(cidrContains(DOCKER_NETWORK.ipRange, ip)).toBe(false);
+      expect(cidrContains(TOR_PROXY_NETWORK.subnet, ip)).toBe(true);
+      expect(cidrContains(TOR_PROXY_NETWORK.ipRange, ip)).toBe(false);
     }
   });
 
@@ -472,18 +480,18 @@ describe("traefik connections", () => {
   it("traefik routes over the network the compose file actually names", () => {
     const traefik = services.traefik.code.traefik as ContainerSpec;
     expect(cmd(traefik)).toContain(
-      `--providers.docker.network=${DEFAULT_DOCKER_NETWORK_NAME}`
+      `--providers.docker.network=${DEFAULT_COMPOSE_NETWORK_NAME}`
     );
-    const compose = generateDockerComposeFile(checkedServicesOf(makeConfig()));
+    const compose = generateComposeFile(checkedServicesOf(makeConfig()));
     expect(compose.networks?.default).toEqual({
-      name: DEFAULT_DOCKER_NETWORK_NAME,
+      name: DEFAULT_COMPOSE_NETWORK_NAME,
     });
   });
 
   it("traefik hardens the container: read-only socket, no new privileges, no version check", () => {
     const traefik = services.traefik.code.traefik as ContainerSpec;
     expect(traefik.volumes).toContain(
-      "/var/run/docker.sock:/var/run/docker.sock:ro"
+      "${MONERO_SUITE_CONTAINER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock:ro"
     );
     expect(traefik.security_opt).toEqual(["no-new-privileges:true"]);
     expect(cmd(traefik)).toContain("--global.checknewversion=false");
@@ -498,10 +506,15 @@ describe("traefik connections", () => {
   it("traefik only publishes containers of this compose project", () => {
     const traefik = services.traefik.code.traefik as ContainerSpec;
     expect(cmd(traefik)).toContain(
-      `--providers.docker.constraints=Label(\`com.docker.compose.project\`, \`${COMPOSE_PROJECT_NAME}\`)`
+      `--providers.docker.constraints=Label(\`${PROJECT_LABEL_KEY}\`, \`${COMPOSE_PROJECT_NAME}\`)`
     );
-    const compose = generateDockerComposeFile(checkedServicesOf(makeConfig()));
+    const compose = generateComposeFile(checkedServicesOf(makeConfig()));
     expect(compose.name).toBe(COMPOSE_PROJECT_NAME);
+    for (const service of Object.values(compose.services ?? {})) {
+      expect((service as ContainerSpec).labels?.[PROJECT_LABEL_KEY]).toBe(
+        COMPOSE_PROJECT_NAME
+      );
+    }
   });
 
   it("registers an ACME email only when one is configured", () => {
@@ -526,8 +539,8 @@ describe("traefik connections", () => {
 
   it("traefik stays on the v3 major, whose configuration this generator emits", () => {
     const traefik = services.traefik.code.traefik as ContainerSpec;
-    expect(traefik.image).toBe(DOCKER_IMAGES.traefik);
-    expect(DOCKER_IMAGES.traefik).toMatch(/^traefik:v3$/);
+    expect(traefik.image).toBe(CONTAINER_IMAGES.traefik);
+    expect(CONTAINER_IMAGES.traefik).toMatch(/^docker\.io\/library\/traefik:v3$/);
   });
 
   it("every service's traefik loadbalancer port matches a port the service serves", () => {
@@ -585,7 +598,7 @@ describe("compose-wide invariants (all services enabled)", () => {
   it.each(["local", "exposed"] as const)("no two containers publish the same host port (%s mode)", (networkMode) => {
     const config = makeConfig({ networkMode });
     const checked = checkedServicesOf(config);
-    const compose = generateDockerComposeFile(checked);
+    const compose = generateComposeFile(checked);
     const hostPorts = new Map<string, string>();
 
     for (const [name, spec] of Object.entries(compose.services ?? {})) {
@@ -602,7 +615,7 @@ describe("compose-wide invariants (all services enabled)", () => {
   });
 
   it("every depends_on target exists as a compose service", () => {
-    const compose = generateDockerComposeFile(checkedServicesOf(makeConfig()));
+    const compose = generateComposeFile(checkedServicesOf(makeConfig()));
     const names = Object.keys(compose.services ?? {});
     for (const [name, spec] of Object.entries(compose.services ?? {})) {
       for (const dep of Object.keys((spec as ContainerSpec).depends_on ?? {})) {
@@ -612,23 +625,23 @@ describe("compose-wide invariants (all services enabled)", () => {
   });
 
   it("container names are unique", () => {
-    const compose = generateDockerComposeFile(checkedServicesOf(makeConfig()));
+    const compose = generateComposeFile(checkedServicesOf(makeConfig()));
     const names = Object.values(compose.services ?? {}).map(
       (s) => (s as ContainerSpec).container_name
     );
     expect(new Set(names).size).toBe(names.length);
   });
 
-  it("all images come from the centralized DOCKER_IMAGES registry", () => {
-    const compose = generateDockerComposeFile(checkedServicesOf(makeConfig()));
-    const allowed = new Set<string>(Object.values(DOCKER_IMAGES));
+  it("all images come from the centralized CONTAINER_IMAGES registry", () => {
+    const compose = generateComposeFile(checkedServicesOf(makeConfig()));
+    const allowed = new Set<string>(Object.values(CONTAINER_IMAGES));
     for (const spec of Object.values(compose.services ?? {})) {
       expect(allowed.has((spec as ContainerSpec).image ?? "")).toBe(true);
     }
   });
 
   it("project-relative bind mounts omit SELinux :z so the compose preview is distro-neutral", () => {
-    const compose = generateDockerComposeFile(checkedServicesOf(makeConfig()));
+    const compose = generateComposeFile(checkedServicesOf(makeConfig()));
     const binds: string[] = [];
     for (const spec of Object.values(compose.services ?? {})) {
       for (const vol of (spec as ContainerSpec).volumes ?? []) {
@@ -662,5 +675,50 @@ describe("architecture filtering", () => {
     const names = checkedServicesForArch("linux/amd64").map((s) => s.name);
     expect(names).toContain("Monitoring");
     expect(names).toContain("XMRig");
+  });
+});
+
+
+describe("container runtime compatibility", () => {
+  const socket = `\${${CONTAINER_SOCKET_ENV}:-/var/run/docker.sock}:/var/run/docker.sock`;
+
+  it("Podman enables the socket service path and container compatibility settings", () => {
+    const services = generateAllServices(makeConfig({ containerRuntime: "podman" }));
+    const traefik = services.traefik.code.traefik as ContainerSpec;
+    const watchtower = services.watchtower.code.watchtower as ContainerSpec;
+    const portainer = services.portainer.code.portainer as ContainerSpec;
+
+    expect(traefik.volumes).toContain(`${socket}:ro`);
+    expect(traefik.security_opt).toEqual(["no-new-privileges:true", "label=disable"]);
+    expect(watchtower.volumes).toContain(socket);
+    expect(watchtower.security_opt).toEqual(["label=disable"]);
+    expect(watchtower.environment).toMatchObject({
+      WATCHTOWER_DISABLE_MEMORY_SWAPPINESS: true,
+      WATCHTOWER_CPU_COPY_MODE: "auto",
+    });
+    expect(portainer.privileged).toBe(true);
+    expect(portainer.volumes).toContain(socket);
+  });
+
+  it("Docker keeps its narrower security settings and does not add Podman-only flags", () => {
+    const services = generateAllServices(makeConfig({ containerRuntime: "docker" }));
+    const traefik = services.traefik.code.traefik as ContainerSpec;
+    const watchtower = services.watchtower.code.watchtower as ContainerSpec;
+    const portainer = services.portainer.code.portainer as ContainerSpec;
+
+    expect(traefik.security_opt).toEqual(["no-new-privileges:true"]);
+    expect(watchtower.security_opt).toBeUndefined();
+    expect(watchtower.environment).not.toHaveProperty("WATCHTOWER_DISABLE_MEMORY_SWAPPINESS");
+    expect(watchtower.environment).not.toHaveProperty("WATCHTOWER_CPU_COPY_MODE");
+    expect(portainer.privileged).toBeUndefined();
+  });
+
+  it("fully qualifies every image for runtimes that do not default to Docker Hub", () => {
+    const compose = generateComposeFile(checkedServicesOf(makeConfig()));
+    for (const spec of Object.values(compose.services ?? {})) {
+      expect((spec as ContainerSpec).image).toMatch(
+        /^(docker\.io|ghcr\.io|registry\.gitlab\.com)\//
+      );
+    }
   });
 });

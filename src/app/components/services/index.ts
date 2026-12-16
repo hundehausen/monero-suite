@@ -1,4 +1,5 @@
 export { default as ArchitectureSection } from "./ArchitectureSection";
+export { default as ContainerRuntimeSection } from "./ContainerRuntimeSection";
 export { default as NetworkModeSection } from "./NetworkModeSection";
 export { default as MoneroNodeSection } from "./MoneroNodeSection";
 export { default as StagenetNodeSection } from "./StagenetNodeSection";

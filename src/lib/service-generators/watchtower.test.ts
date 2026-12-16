@@ -10,7 +10,7 @@ import {
   type WatchtowerCooldownDelay,
 } from "@/lib/service-types";
 import { makeFullConfig } from "@/lib/make-full-config";
-import { generateDockerComposeFile } from "@/app/utils";
+import { generateComposeFile } from "@/app/utils";
 
 type WatchtowerContainer = {
   environment?: {
@@ -91,7 +91,7 @@ describe("createWatchtowerService", () => {
         watchtowerCooldownDelay: "3d",
       },
     });
-    const compose = generateDockerComposeFile([createWatchtowerService(config)]);
+    const compose = generateComposeFile([createWatchtowerService(config)]);
     expect(compose.services?.watchtower?.environment).toMatchObject({
       WATCHTOWER_CLEANUP: true,
       WATCHTOWER_POLL_INTERVAL: 86400,
@@ -103,7 +103,7 @@ describe("createWatchtowerService", () => {
     const config = makeFullConfig({
       services: { isWatchtower: true, watchtowerCooldownDelay: "none" },
     });
-    const compose = generateDockerComposeFile([createWatchtowerService(config)]);
+    const compose = generateComposeFile([createWatchtowerService(config)]);
     expect(compose.services?.watchtower?.environment).not.toHaveProperty(
       "WATCHTOWER_COOLDOWN_DELAY"
     );

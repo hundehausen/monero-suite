@@ -1,6 +1,8 @@
 # Minimal Debian image with systemd as PID 1 for install.sh e2e runs.
+# Use the AWS Public ECR mirror for the official Debian image to avoid
+# Docker Hub anonymous auth and rate limits on shared CI runners.
 # Docker is intentionally NOT preinstalled — install.sh must exercise get.docker.com.
-FROM debian:trixie
+FROM public.ecr.aws/docker/library/debian:trixie
 
 ENV DEBIAN_FRONTEND=noninteractive \
     container=docker

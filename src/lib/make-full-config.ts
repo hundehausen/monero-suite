@@ -40,6 +40,7 @@ function deepMerge<T>(base: T, override?: DeepPartial<T>): T {
 
 const defaultFullConfig = (): FullConfig => ({
   architecture: "linux/amd64",
+  containerRuntime: "docker",
   networkMode: "local",
   firewallMode: "auto",
   upgradeSystemPackages: false,

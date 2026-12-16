@@ -3,7 +3,7 @@ import {
   DEFAULT_GRAFANA_ADMIN_PASSWORD,
   DEFAULT_WALLET_RPC_PASSWORD,
 } from "@/lib/constants";
-import { isPlaceholderDomain } from "@/lib/docker-helpers";
+import { isPlaceholderDomain } from "@/lib/container-helpers";
 
 export type DefaultSecretWarning = {
   path: "services.grafanaAdminPassword" | "services.walletRpcPassword";

@@ -1,6 +1,6 @@
 import { Service, architectures } from "@/lib/service-types";
-import { DOCKER_IMAGES, SERVICE_PORTS } from "@/lib/constants";
-import { getPortBinding, hostBind } from "@/lib/docker-helpers";
+import { CONTAINER_IMAGES, SERVICE_PORTS } from "@/lib/constants";
+import { getPortBinding, hostBind } from "@/lib/container-helpers";
 import { CUPRATE_BASH_COMMANDS } from "@/lib/script-generator";
 import type { FullConfig } from "@/lib/config-schema";
 
@@ -22,7 +22,7 @@ export const createCuprateService = (
   bash: CUPRATE_BASH_COMMANDS,
   code: {
     cuprate: {
-      image: DOCKER_IMAGES.cuprate,
+      image: CONTAINER_IMAGES.cuprate,
       container_name: "cuprate",
       restart: "unless-stopped",
       volumes: [

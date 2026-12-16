@@ -17,7 +17,7 @@ const sans = localFont({
 });
 
 const description =
-  "Configure a Monero node and services, then deploy with an install script or Docker Compose.";
+  "Configure a Monero node and services, then deploy with an install script or Compose.";
 
 export const metadata: Metadata = {
   title: "Monero Suite",

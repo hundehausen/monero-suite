@@ -1,6 +1,6 @@
 import type { FullConfig } from "./config-schema";
 import { shouldConfigureFirewall } from "./firewall";
-import { isPlaceholderDomain } from "./docker-helpers";
+import { isPlaceholderDomain } from "./container-helpers";
 import { getDefaultSecretWarnings } from "./default-secrets";
 import {
   MONEROD_FCMP_STRESSNET_PORTS,
@@ -9,7 +9,13 @@ import {
   P2POOL_PORTS,
   SERVICE_PORTS,
 } from "./constants";
-import { networkModes, p2poolModes, torProxyModes } from "./service-types";
+import {
+  containerRuntimes,
+  networkModes,
+  p2poolModes,
+  torProxyModes,
+  type ContainerRuntime,
+} from "./service-types";
 import { anyHiddenService } from "./service-generators/ctx";
 
 /** GiB we warn below for a pruned mainnet node. About 2/3 smaller than full. */
@@ -30,9 +36,13 @@ export type InstallScriptHints = {
   isPrunedNode: boolean;
   hasHiddenServices: boolean;
   offlineMode: boolean;
+  containerRuntime: ContainerRuntime;
 };
 
-export function emptyInstallScriptHints(configureFirewall = false): InstallScriptHints {
+export function emptyInstallScriptHints(
+  configureFirewall = false,
+  containerRuntime: ContainerRuntime = containerRuntimes.docker
+): InstallScriptHints {
   return {
     configureFirewall,
     accessLines: [],
@@ -41,6 +51,7 @@ export function emptyInstallScriptHints(configureFirewall = false): InstallScrip
     isPrunedNode: false,
     hasHiddenServices: false,
     offlineMode: false,
+    containerRuntime,
   };
 }
 
@@ -223,12 +234,16 @@ export function installScriptHintsFromConfig(
     hasHiddenServices: anyHiddenService(config.tor, config.p2pool.p2PoolMode, s.isMoneroPrism),
     offlineMode: config.monerod.offlineMode,
     configureFirewall: shouldConfigureFirewall(config),
+    containerRuntime: config.containerRuntime,
   };
 }
 
-export function renderAccessUrlEchoes(lines: AccessLine[]): string {
+export function renderAccessUrlEchoes(
+  lines: AccessLine[],
+  containerRuntime: ContainerRuntime = containerRuntimes.docker
+): string {
   if (lines.length === 0) {
-    return `    echo -e "  \${GRAY}See docker compose ps for published ports.\${NC}"`;
+    return `    echo -e "  \${GRAY}See ${containerRuntime} compose ps for published ports.\${NC}"`;
   }
   return lines
     .map(

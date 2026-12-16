@@ -41,6 +41,7 @@ const services: Record<string, { description: string }> = {};
 
 vi.mock("@/hooks/services-context", () => ({
   useServicesContext: () => ({ services }),
+  useContainerRuntimeState: () => ({ containerRuntime: "docker" }),
   useMoneroLwsState: () => lwsState,
 }));
 

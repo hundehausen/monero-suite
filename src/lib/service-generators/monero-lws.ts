@@ -2,13 +2,13 @@ import {
   Service,
   architectures,
 } from "@/lib/service-types";
-import { DOCKER_IMAGES, SERVICE_IPS, SERVICE_PORTS, MONEROD_PORTS } from "@/lib/constants";
+import { CONTAINER_IMAGES, SERVICE_IPS, SERVICE_PORTS, MONEROD_PORTS } from "@/lib/constants";
 import {
   getTraefikConfig,
   getPortBinding,
   getTorClientNetworkConfig,
   getTorNetworkConfig,
-} from "@/lib/docker-helpers";
+} from "@/lib/container-helpers";
 import type { FullConfig } from "@/lib/config-schema";
 import type { GenerationCtx } from "./ctx";
 import { CERT_RESOLVER_NAME } from "./traefik";
@@ -43,7 +43,7 @@ export const createMoneroLwsService = (
     volumes: { "monero-lws-data": {} },
     code: {
       "monero-lws": {
-        image: DOCKER_IMAGES.moneroLws,
+        image: CONTAINER_IMAGES.moneroLws,
         restart: "unless-stopped",
         container_name: "monero-lws",
         ports: [

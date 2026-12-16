@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getTraefikLabels, isPlaceholderDomain, getP2pPortBinding, hostBind } from "./docker-helpers";
+import { getTraefikLabels, isPlaceholderDomain, getP2pPortBinding, hostBind, runtimeSocketBind } from "./container-helpers";
 import { networkModes } from "./service-types";
 
 describe("isPlaceholderDomain", () => {
@@ -24,6 +24,17 @@ describe("isPlaceholderDomain", () => {
     "monitor.real-domain.net",
   ])("treats %j as real", (domain) => {
     expect(isPlaceholderDomain(domain)).toBe(false);
+  });
+});
+
+describe("runtimeSocketBind", () => {
+  it("mounts the host runtime socket at the Docker-compatible path", () => {
+    expect(runtimeSocketBind("ro")).toBe(
+      "${MONERO_SUITE_CONTAINER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock:ro"
+    );
+    expect(runtimeSocketBind()).toBe(
+      "${MONERO_SUITE_CONTAINER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock"
+    );
   });
 });
 

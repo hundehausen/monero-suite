@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   COMPLETION_TEMPLATE,
   CONFIRM_OVERWRITE_FN,
-  DOCKER_INSTALLATION_TEMPLATE,
+  INSTALLER_TEMPLATE,
   ENV_FILE_TEMPLATE,
   PRINT_INSTALL_HEADER_FN,
   PRINT_NEXT_STEPS_FN,
@@ -301,7 +301,7 @@ confirm_overwrite_install_dir() { :; }
 warn_disk_space() { :; }
 selinux_is_enforcing() { return 1; }
 ${commands}
-${SETUP_TEMPLATE.replace("${DOCKER_COMPOSE_CONTENT}", compose)}
+${SETUP_TEMPLATE.replace("${COMPOSE_CONTENT}", compose)}
 ${ENV_FILE_TEMPLATE.replace("${ENV_CONTENT}", "DEMO=value")}
 echo SETUP_REACHED_END
 }
@@ -373,11 +373,12 @@ describe("completion feedback", () => {
     ""
   );
 
-  function completionBody(commands: string) {
+  function completionBody(commands: string, containerRuntime = "docker") {
     return `
 GREEN=; NC=; RED=; YELLOW=; BLUE=; GRAY=; MONERO_ORANGE=
 SUDO=""
 VERBOSE=true
+CONTAINER_RUNTIME=${containerRuntime}
 STARTUP_SETTLE_SECONDS=0
 INSTALL_DIR="${tempDir()}"
 NETWORK_MODE=local
@@ -487,10 +488,10 @@ docker() {
   });
 
   it("carries a skipped firewall reason into the final summary", () => {
-    const start = DOCKER_INSTALLATION_TEMPLATE.indexOf("warn_firewall() {");
-    const end = DOCKER_INSTALLATION_TEMPLATE.indexOf("setup_firewall_ufw() {");
+    const start = INSTALLER_TEMPLATE.indexOf("warn_firewall() {");
+    const end = INSTALLER_TEMPLATE.indexOf("setup_firewall_ufw() {");
     const result = runBash(completionBody(`
-${DOCKER_INSTALLATION_TEMPLATE.slice(start, end)}
+${INSTALLER_TEMPLATE.slice(start, end)}
 docker() { :; }
 skip_firewall 'firewalld is installed but not running'
 `));
@@ -520,10 +521,10 @@ docker() {
   });
 
   it.each(["ufw", "firewalld"])("reports failed %s rules without claiming full firewall success", (firewall) => {
-    const start = DOCKER_INSTALLATION_TEMPLATE.indexOf("fw_cmd() {");
-    const end = DOCKER_INSTALLATION_TEMPLATE.indexOf("install_docker() {");
+    const start = INSTALLER_TEMPLATE.indexOf("fw_cmd() {");
+    const end = INSTALLER_TEMPLATE.indexOf("install_docker() {");
     const result = runBash(completionBody(`
-${DOCKER_INSTALLATION_TEMPLATE.slice(start, end)}
+${INSTALLER_TEMPLATE.slice(start, end)}
 docker() { :; }
 detect_ssh_ports() { SSH_PORTS=(2222); SSH_SOURCES=test; }
 command() {
@@ -556,6 +557,30 @@ setup_firewall 80/tcp
     expect(result.output).not.toContain("[✓] ufw rules updated");
     expect(result.output).not.toContain("[✓] Firewall configured successfully");
   });
+
+  it("checks Podman container status through the project label and inspect", () => {
+    const result = runBash(completionBody(`
+podman() {
+    case "$1" in
+        compose)
+            case "$2" in
+                up) ;;
+                pull) ;;
+                ps) echo 'monerod Up' ;;
+                logs) echo 'podman logs' ;;
+            esac
+            ;;
+        ps) echo 'id1 id2' ;;
+        inspect) printf '/monerod running\\n/grafana exited\\n' ;;
+    esac
+}
+`, "podman"));
+    expect(result.status, result.output).toBe(1);
+    expect(result.output).toContain("A container exited or is restarting");
+    expect(result.output).toContain("monerod Up");
+    expect(result.output).toContain("podman logs");
+    expect(result.output).not.toContain("installation completed");
+  });
 });
 
 describe("Docker installer download failure", () => {
@@ -565,20 +590,22 @@ describe("Docker installer download failure", () => {
       const dir = tempDir();
       const log = path.join(dir, "command.log");
       fs.writeFileSync(log, "previous package command output\n");
-      const start = DOCKER_INSTALLATION_TEMPLATE.indexOf("install_docker() {");
-      const end = DOCKER_INSTALLATION_TEMPLATE.indexOf("# Main execution");
+      const start = INSTALLER_TEMPLATE.indexOf("runtime_is_available() {");
+      const end = INSTALLER_TEMPLATE.indexOf("# Main execution");
       const result = runBash(`
 GREEN=; NC=; RED=; YELLOW=; BLUE=; GRAY=; MONERO_ORANGE=
 SUDO=""
 VERBOSE=${verbose}
 SPINNER=x
 CMD_LOG="${log}"
+CONTAINER_RUNTIME=docker
 ${RUN_CMD_FN}
 section() { :; }
+ensure_runtime_service() { :; }
 docker() { return 1; }
 curl() { echo 'curl: HTTP 503 from Docker installer' >&2; return 22; }
-${DOCKER_INSTALLATION_TEMPLATE.slice(start, end)}
-install_docker
+${INSTALLER_TEMPLATE.slice(start, end)}
+install_runtime
 `);
 
       expect(result.status, result.output).toBe(1);
@@ -627,4 +654,118 @@ echo STOPPED
       : [];
     expect(lines.length).toBeGreaterThanOrEqual(1);
   });
+});
+
+
+describe("container runtime abstraction", () => {
+  it("runs podman compose without the Docker-only progress flag", () => {
+    const result = runBash(`
+SUDO=""
+VERBOSE=false
+CONTAINER_RUNTIME=podman
+${RUN_COMPOSE_FN}
+podman() { printf '%s\\n' "$*"; }
+run_compose pull
+`);
+    expect(result.status, result.output).toBe(0);
+    expect(result.output).toContain("compose pull");
+    expect(result.output).not.toContain("--progress quiet");
+  });
+
+  it("installs Podman and podman-compose, then enables the rootful Podman socket", () => {
+    const dir = tempDir();
+    const calls = path.join(dir, "calls.log");
+    const installed = path.join(dir, "installed");
+    const start = INSTALLER_TEMPLATE.indexOf("runtime_is_available() {");
+    const end = INSTALLER_TEMPLATE.indexOf("# Main execution");
+    const result = runBash(`
+GREEN=; NC=; RED=; YELLOW=; BLUE=; GRAY=; MONERO_ORANGE=
+SUDO=""
+VERBOSE=false
+SPINNER=x
+CMD_LOG=/dev/null
+CONTAINER_RUNTIME=podman
+CALLS="${calls}"
+STATE="${installed}"
+${RUN_CMD_FN}
+section() { echo "$1"; }
+pkg_install() { echo "pkg_install $*" >> "$CALLS"; touch "$STATE"; }
+systemctl() { echo "systemctl $*" >> "$CALLS"; }
+podman() {
+    case "$1" in
+        --version) echo "podman version 6.0.0" ;;
+        compose)
+            [ -f "$STATE" ] || return 1
+            echo "podman-compose version 1.0.0"
+            ;;
+    esac
+}
+${INSTALLER_TEMPLATE.slice(start, end)}
+install_runtime
+`);
+    expect(result.status, result.output).toBe(0);
+    expect(result.output).toContain("Podman installed successfully");
+    expect(result.output).toContain("Enabling Podman socket service to start on boot");
+    const log = fs.readFileSync(calls, "utf8");
+    expect(log).toContain("pkg_install podman podman-compose");
+    expect(log).toContain("systemctl enable --now podman.socket");
+  });
+
+  it("skips Podman package installation when Podman and Compose are already available", () => {
+    const dir = tempDir();
+    const calls = path.join(dir, "calls.log");
+    const start = INSTALLER_TEMPLATE.indexOf("runtime_is_available() {");
+    const end = INSTALLER_TEMPLATE.indexOf("# Main execution");
+    const result = runBash(`
+GREEN=; NC=; RED=; YELLOW=; BLUE=; GRAY=; MONERO_ORANGE=
+SUDO=""
+VERBOSE=false
+SPINNER=x
+CMD_LOG=/dev/null
+CONTAINER_RUNTIME=podman
+CALLS="${calls}"
+${RUN_CMD_FN}
+section() { echo "$1"; }
+pkg_install() { echo "pkg_install $*" >> "$CALLS"; }
+systemctl() { echo "systemctl $*" >> "$CALLS"; }
+podman() {
+    case "$1" in
+        --version) echo "podman version 6.0.0" ;;
+        compose) echo "podman-compose version 1.0.0" ;;
+    esac
+}
+${INSTALLER_TEMPLATE.slice(start, end)}
+install_runtime
+`);
+    expect(result.status, result.output).toBe(0);
+    expect(result.output).toContain("Podman is already installed");
+    const log = fs.readFileSync(calls, "utf8");
+    expect(log).not.toContain("pkg_install");
+    expect(log).toContain("systemctl enable --now podman.socket");
+  });
+
+  it("uses Podman's GraphRoot when checking disk space", () => {
+    const dir = tempDir();
+    const result = runBash(`
+YELLOW=; NC=; RED=; GREEN=
+CONTAINER_RUNTIME=podman
+SUDO=""
+INSTALL_HOME="${dir}"
+podman() {
+    if [ "$1" = info ]; then
+        printf '%s\\n' "${dir}"
+    fi
+}
+df() {
+    printf '%s\\n' "Filesystem 1024-blocks Used Available Capacity Mounted on"
+    printf '%s\\n' "/dev/loop0 1000000000 1 314572800 1% /"
+}
+${WARN_DISK_SPACE_FN}
+warn_disk_space 100 pruned ""
+`);
+    expect(result.status, result.output).toBe(0);
+    expect(result.output).toContain(`at ${dir}`);
+  });
+
+
 });

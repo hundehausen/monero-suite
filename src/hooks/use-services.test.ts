@@ -16,11 +16,13 @@ vi.mock("nuqs", async () => {
     useQueryState: (key: string) => {
       // Always call the same hooks so rules-of-hooks is satisfied; pick by key.
       const architecture = React.useState("linux/amd64");
+      const containerRuntime = React.useState("docker");
       const networkMode = React.useState("local");
       const firewallMode = React.useState("auto");
       const upgradeSystemPackages = React.useState(false);
       const rpcLogin = React.useState(null);
       const bootstrapDaemonLogin = React.useState(null);
+      if (key === "containerRuntime") return containerRuntime;
       if (key === "networkMode") return networkMode;
       if (key === "firewallMode") return firewallMode;
       if (key === "upgradeSystemPackages") return upgradeSystemPackages;
@@ -88,6 +90,7 @@ vi.mock("./services", async () => {
 
   return {
     architectures: { linuxAmd: "linux/amd64", linuxArm: "linux/arm64" },
+    containerRuntimes: { docker: "docker", podman: "podman" },
     networkModes: { exposed: "exposed", local: "local" },
     p2poolModes: { none: "none", mini: "mini", full: "full", nano: "nano" },
     minigModes: { none: "none", xmrig: "xmrig", p2pool: "p2pool" },
@@ -178,7 +181,8 @@ describe("useServices miningMode reset (fix 6)", () => {
     const { result } = renderHook(() => useServices());
     const { setP2PoolMode } = result.current.stateFunctions;
 
-    // Sanity: mining starts out as xmrig with p2pool on full
+    // Sanity: runtime defaults to Docker and mining starts out as xmrig with p2pool on full
+    expect(result.current.config.containerRuntime).toBe("docker");
     expect(result.current.stateFunctions.p2PoolMode).toBe("full");
     expect(result.current.stateFunctions.miningMode).toBe("xmrig");
 

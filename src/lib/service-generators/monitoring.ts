@@ -1,6 +1,6 @@
 import { Service, architectures } from "@/lib/service-types";
-import { DOCKER_IMAGES, SERVICE_IPS, SERVICE_PORTS, MONEROD_PORTS } from "@/lib/constants";
-import { getTraefikConfig, getPortBinding, getTorClientNetworkConfig, getTorNetworkConfig, hostBind } from "@/lib/docker-helpers";
+import { CONTAINER_IMAGES, SERVICE_IPS, SERVICE_PORTS, MONEROD_PORTS } from "@/lib/constants";
+import { getTraefikConfig, getPortBinding, getTorClientNetworkConfig, getTorNetworkConfig, hostBind } from "@/lib/container-helpers";
 import { MONITORING_BASH_COMMANDS } from "@/lib/script-generator";
 import type { FullConfig } from "@/lib/config-schema";
 import { CERT_RESOLVER_NAME } from "./traefik";
@@ -53,7 +53,7 @@ export const createMonitoringService = (
     bash: MONITORING_BASH_COMMANDS,
     code: {
       prometheus: {
-        image: DOCKER_IMAGES.prometheus,
+        image: CONTAINER_IMAGES.prometheus,
         container_name: "prometheus",
         restart: "unless-stopped",
         command: [
@@ -73,7 +73,7 @@ export const createMonitoringService = (
         ...torClientNet,
       },
       exporter: {
-        image: DOCKER_IMAGES.monerodExporter,
+        image: CONTAINER_IMAGES.monerodExporter,
         container_name: "monerod_exporter",
         restart: "unless-stopped",
         command: `--monero-addr=http://monerod:${MONEROD_PORTS.rpcUnrestricted}`,
@@ -85,7 +85,7 @@ export const createMonitoringService = (
         ...torClientNet,
       },
       nodemapper: {
-        image: DOCKER_IMAGES.nodemapper,
+        image: CONTAINER_IMAGES.nodemapper,
         container_name: "nodemapper",
         restart: "unless-stopped",
         environment: {
@@ -100,7 +100,7 @@ export const createMonitoringService = (
         ...torClientNet,
       },
       grafana: {
-        image: DOCKER_IMAGES.grafana,
+        image: CONTAINER_IMAGES.grafana,
         container_name: "grafana",
         command: "-config=/etc/grafana/grafana.ini",
         restart: "unless-stopped",

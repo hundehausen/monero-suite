@@ -60,6 +60,7 @@ vi.mock("@/hooks/services-context", () => ({
       tor: { description: "Tor proxy and onion services." },
     },
   }),
+  useContainerRuntimeState: () => ({ containerRuntime: "docker" }),
   useTorState: () => torState,
   useNetworkModeState: () => ({ networkMode: "local" }),
   useMonerodState: () => ({ anonymousInbound: "" }),

@@ -2,13 +2,13 @@ import {
   Service,
   architectures,
 } from "@/lib/service-types";
-import { DOCKER_IMAGES, SERVICE_IPS, SERVICE_PORTS } from "@/lib/constants";
+import { CONTAINER_IMAGES, SERVICE_IPS, SERVICE_PORTS } from "@/lib/constants";
 import {
   getTraefikConfig,
   getPortBinding,
   getTorClientNetworkConfig,
   getTorNetworkConfig,
-} from "@/lib/docker-helpers";
+} from "@/lib/container-helpers";
 import type { FullConfig } from "@/lib/config-schema";
 import { CERT_RESOLVER_NAME } from "./traefik";
 
@@ -33,7 +33,7 @@ export const createMoneroPayService = (
     volumes: { "moneropay-data": {} },
     code: {
       moneropay: {
-        image: DOCKER_IMAGES.moneroPay,
+        image: CONTAINER_IMAGES.moneroPay,
         restart: "unless-stopped",
         container_name: "moneropay",
         ports: [getPortBinding(config.networkMode, SERVICE_PORTS.moneroPay)],

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { generateBashPreview, generateBashScriptFile, generateScriptSummary } from "./utils";
+import { generateBashPreview, generateBashScriptFile, generateEnvFile, generateScriptSummary } from "./utils";
 import { generateInstallationScript } from "@/lib/script-generator";
 import { generateAllServices } from "@/lib/service-generators";
 import { makeFullConfig } from "@/lib/make-full-config";
@@ -82,5 +82,31 @@ describe("generateBashPreview system packages", () => {
     );
     expect(preview).toContain('INSTALL_DIR="$PWD"');
     expect(preview.indexOf('cd "$INSTALL_DIR"')).toBeLessThan(preview.indexOf("docker compose up"));
+  });
+});
+
+
+describe("container runtime selection", () => {
+  const checked = () =>
+    Object.values(generateAllServices(makeFullConfig())).filter(
+      (service) => service.checked !== false && service.checked !== "none"
+    );
+
+  it("writes the selected runtime socket into .env", () => {
+    expect(generateEnvFile([], "docker")).toContain(
+      "MONERO_SUITE_CONTAINER_SOCKET=/var/run/docker.sock"
+    );
+    expect(generateEnvFile([], "podman")).toContain(
+      "MONERO_SUITE_CONTAINER_SOCKET=/run/podman/podman.sock"
+    );
+  });
+
+  it("renders runtime-specific manual commands and summary", () => {
+    expect(generateBashPreview(checked(), false, "podman")).toBe(
+      "podman compose up -d && podman compose ps\n"
+    );
+    const summary = generateScriptSummary([], null, false, "", false, "podman");
+    expect(summary).toContain("Install Podman (skipped if already installed)");
+    expect(summary).not.toContain("Install Docker (skipped if already installed)");
   });
 });

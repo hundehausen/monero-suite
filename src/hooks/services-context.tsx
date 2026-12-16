@@ -72,6 +72,14 @@ export function useArchitectureState() {
   return { architecture: s.architecture, setArchitecture: s.setArchitecture };
 }
 
+export function useContainerRuntimeState() {
+  const { stateFunctions: s } = useServicesContext();
+  return {
+    containerRuntime: s.containerRuntime,
+    setContainerRuntime: s.setContainerRuntime,
+  };
+}
+
 export function useNetworkModeState() {
   const { stateFunctions: s } = useServicesContext();
   return { networkMode: s.networkMode, setNetworkMode: s.setNetworkMode };

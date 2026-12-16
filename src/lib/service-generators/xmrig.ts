@@ -1,6 +1,6 @@
 import { Service, architectures, minigModes } from "@/lib/service-types";
-import { DOCKER_IMAGES, P2POOL_PORTS } from "@/lib/constants";
-import { getTorClientNetworkConfig } from "@/lib/docker-helpers";
+import { CONTAINER_IMAGES, P2POOL_PORTS } from "@/lib/constants";
+import { getTorClientNetworkConfig } from "@/lib/container-helpers";
 import { getP2PoolContainerName } from "@/lib/service-generators/p2pool";
 import type { FullConfig } from "@/lib/config-schema";
 
@@ -17,7 +17,7 @@ export const createXmrigService = (config: FullConfig): Service => {
     architecture: [architectures.linuxAmd],
     code: {
       xmrig: {
-        image: DOCKER_IMAGES.xmrig,
+        image: CONTAINER_IMAGES.xmrig,
         container_name: "xmrig",
         restart: "unless-stopped",
         cap_add: ["SYS_ADMIN", "SYS_RAWIO"],

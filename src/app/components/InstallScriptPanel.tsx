@@ -20,6 +20,7 @@ import {
 } from "@mantine/core";
 import { SiGnubash } from "react-icons/si";
 import { CodeHighlight } from "@mantine/code-highlight";
+import type { ContainerRuntime } from "@/lib/service-types";
 import type { InstallScriptPhase } from "@/lib/script-generator";
 import { installScriptPhaseLines } from "@/lib/script-generator";
 import SystemPackagesSection from "./services/SystemPackagesSection";
@@ -36,6 +37,7 @@ interface InstallScriptPanelProps {
   verboseInstallationCommand: string | undefined;
   currentConfigIsUploaded: boolean;
   isUploading: boolean;
+  containerRuntime?: ContainerRuntime;
   onGenerate: () => void;
 }
 
@@ -51,6 +53,7 @@ export default function InstallScriptPanel({
   verboseInstallationCommand,
   currentConfigIsUploaded,
   isUploading,
+  containerRuntime = "docker",
   onGenerate,
 }: InstallScriptPanelProps) {
   const [verboseCommand, setVerboseCommand] = useState(false);
@@ -88,7 +91,7 @@ export default function InstallScriptPanel({
   return (
     <Stack gap="md" pt="md">
       <Text size="sm" c="dimmed">
-        The installer sets up Docker if needed and starts your stack on Debian,
+        The installer sets up {containerRuntime === "podman" ? "Podman" : "Docker"} if needed and starts your stack on Debian,
         Ubuntu, Raspberry Pi OS, Mint, Pop!_OS, Fedora, CentOS Stream, Rocky Linux,
         AlmaLinux or RHEL. It may ask for your sudo password.
       </Text>
@@ -106,7 +109,7 @@ export default function InstallScriptPanel({
             checked={verboseCommand}
             onChange={(event) => setVerboseCommand(event.currentTarget.checked)}
             label="Verbose command"
-            description="Show package manager and Docker installation output when you run the generated command."
+            description={`Show package manager and ${containerRuntime === "podman" ? "Podman" : "Docker"} installation output when you run the generated command.`}
             size="sm"
           />
           <SystemPackagesSection />

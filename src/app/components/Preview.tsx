@@ -1,13 +1,12 @@
 import { useState, type ComponentProps } from "react";
 import { Alert, Button, Group, Stack, Tabs, Text } from "@mantine/core";
 import { CodeHighlight, Diff } from "@mantine/code-highlight";
-import { LuDownload, LuFileCode, LuGitCompare, LuKeyRound, LuTerminal, LuX } from "react-icons/lu";
-import { FaDocker } from "react-icons/fa";
+import { LuDownload, LuFileCode, LuGitCompare, LuKeyRound, LuLayers, LuTerminal, LuX } from "react-icons/lu";
 import { strToU8, zipSync } from "fflate";
 import InstallScriptPanel from "./InstallScriptPanel";
 import classes from "./Preview.module.css";
 
-export type InstallMethod = "install-script" | "docker-compose";
+export type InstallMethod = "install-script" | "compose";
 
 interface PreviewProps {
   initialTab: InstallMethod;
@@ -36,7 +35,7 @@ export default function Preview({
   const [tab, setTab] = useState<string | null>(initialTab);
   const blocked = install.hasDefaultDomain || install.hasMonerodPortCollision || install.hasP2PoolInvalidAddress;
   const files = [
-    { id: "docker-compose", name: "docker-compose.yml", code: composeYaml, language: "yaml" },
+    { id: "compose", name: "docker-compose.yml", code: composeYaml, language: "yaml" },
     { id: "env", name: ".env", code: envString, language: "ini" },
     { id: "bash", name: "setup.sh", code: bashCommands, language: "bash" },
   ];
@@ -52,7 +51,7 @@ export default function Preview({
     <Tabs value={tab} onChange={setTab} keepMounted={false} className={classes.tabs}>
       <Tabs.List className={classes.list}>
         <Tabs.Tab value="install-script" leftSection={<LuTerminal />}>Install script</Tabs.Tab>
-        <Tabs.Tab value="docker-compose" leftSection={<FaDocker />} aria-label="Docker Compose">Compose</Tabs.Tab>
+        <Tabs.Tab value="compose" leftSection={<LuLayers />} aria-label="Compose">Compose</Tabs.Tab>
         <Tabs.Tab value="env" leftSection={<LuKeyRound />}>.env</Tabs.Tab>
         <Tabs.Tab value="bash" leftSection={<LuFileCode />}>Bash</Tabs.Tab>
       </Tabs.List>
@@ -62,7 +61,7 @@ export default function Preview({
       {tab !== "install-script" && (
         <Stack gap="sm" py="md">
           <Text size="sm">
-            Unzip the files on a host with Docker Compose, then run <code>bash setup.sh</code> in that folder.
+            Unzip the files on a host with Docker Compose or Podman Compose, then run <code>bash setup.sh</code> in that folder.
             {envString && <> If you download the files separately, make sure the environment file is named <code>.env</code>.</>}
           </Text>
           {blocked && <Alert color="red" title="Fix this first">
@@ -88,7 +87,7 @@ export default function Preview({
         <Tabs.Panel value={id} key={id}>
           <Group justify="space-between" mb="xs" gap="xs">
             <Text size="sm" fw={600}>{name}</Text>
-            {id === "docker-compose" && (
+            {id === "compose" && (
               <Group gap="xs">
                 <Button size="compact-xs" variant="subtle" leftSection={<LuGitCompare />} onClick={() => setBaseline(composeYaml)}>
                   {baseline === null ? "Compare changes" : "Reset baseline"}
@@ -101,7 +100,7 @@ export default function Preview({
               </Group>
             )}
           </Group>
-          {id === "docker-compose" && baseline !== null ? (
+          {id === "compose" && baseline !== null ? (
             <Stack gap="xs">
               <Text c="dimmed" size="sm">Close this window, change your stack and reopen Preview files to compare.</Text>
               <Diff previousValue={baseline} currentValue={composeYaml} diffMethod="lines" contextLines={3} />

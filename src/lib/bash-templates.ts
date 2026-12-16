@@ -1,3 +1,5 @@
+import { COMPOSE_PROJECT_NAME, PROJECT_LABEL_KEY } from "./constants";
+
 export const APT_UPGRADE_ENV =
   "DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l";
 export const APT_UPGRADE_BIN =
@@ -98,8 +100,8 @@ resolve_pkg_manager() {
 }`;
 
 /**
- * Relabel host bind mounts with Docker's shared SELinux `:z` on enforcing
- * hosts. Named volumes, devices, and the docker socket are left alone.
+ * Relabel host bind mounts with the shared SELinux `:z` on enforcing hosts.
+ * Named volumes, devices, and container runtime sockets are left alone.
  * Shared with tests. Preview/download compose stays unlabeled.
  */
 export const SELINUX_BIND_MOUNTS_FN = String.raw`selinux_is_enforcing() {
@@ -113,7 +115,7 @@ add_selinux_z_to_bind_mounts() {
     tmp=$(mktemp) || return 1
     if awk '
         function skip_src(s) {
-            return (s ~ /^\/dev(\/|$)/) || (s ~ /^\/proc(\/|$)/) || (s ~ /^\/sys(\/|$)/) || (s ~ /^\/lib(64)?(\/|$)/) || (s == "/var/run/docker.sock") || (s == "/run/docker.sock")
+            return (s ~ /^\/dev(\/|$)/) || (s ~ /^\/proc(\/|$)/) || (s ~ /^\/sys(\/|$)/) || (s ~ /^\/lib(64)?(\/|$)/) || (s == "/var/run/docker.sock") || (s == "/run/docker.sock") || (s == "/run/podman/podman.sock") || (s == "/var/run/podman/podman.sock")
         }
         function has_z(o) {
             return (o ~ /(^|,)[zZ]($|,)/)
@@ -220,9 +222,25 @@ show_spinner() {
     return \$ret
 }`
 
-export const RUN_COMPOSE_FN = `run_compose() {
-    if [ "\$VERBOSE" = true ] || [ -t 2 ]; then
+export const RUN_COMPOSE_FN = `compose_hint() {
+    if [ "\${CONTAINER_RUNTIME:-docker}" = "podman" ] && [ -n "\${SUDO:-}" ]; then
+        printf 'sudo podman compose'
+    else
+        printf '%s compose' "\${CONTAINER_RUNTIME:-docker}"
+    fi
+}
+
+runtime_compose() {
+    if [ "\${CONTAINER_RUNTIME:-docker}" = "podman" ]; then
+        \$SUDO podman compose "\$@" </dev/null
+    else
         \$SUDO docker compose "\$@" </dev/null
+    fi
+}
+
+run_compose() {
+    if [ "\$VERBOSE" = true ] || [ -t 2 ] || [ "\${CONTAINER_RUNTIME:-docker}" = "podman" ]; then
+        runtime_compose "\$@"
     else
         \$SUDO docker compose --progress quiet "\$@" </dev/null
     fi
@@ -285,7 +303,7 @@ export const CONFIRM_OVERWRITE_FN = `confirm_overwrite_install_dir() {
         return 0
     fi
     echo -e "\${YELLOW}Existing install found at \$INSTALL_DIR\${NC}"
-    echo -e "\${YELLOW}Continuing overwrites docker-compose.yml and .env. Docker volumes (blockchain, Grafana, etc.) are left alone.\${NC}"
+    echo -e "\${YELLOW}Continuing overwrites docker-compose.yml and .env. Container volumes (blockchain, Grafana, etc.) are left alone.\${NC}"
 
     local tty="\${OVERWRITE_TTY:-/dev/tty}"
     if [ ! -e "\$tty" ] || [ ! -r "\$tty" ] || [ ! -w "\$tty" ]; then
@@ -315,7 +333,9 @@ export const WARN_DISK_SPACE_FN = `warn_disk_space() {
 
     case "\$path" in
         "")
-            if command -v docker >/dev/null 2>&1; then
+            if [ "\${CONTAINER_RUNTIME:-docker}" = "podman" ]; then
+                path=\$(\$SUDO podman info --format '{{.Store.GraphRoot}}' 2>/dev/null || true)
+            elif command -v docker >/dev/null 2>&1; then
                 path=\$(\$SUDO docker info --format '{{.DockerRootDir}}' 2>/dev/null || true)
             fi
             path=\${path:-\$INSTALL_HOME}
@@ -353,7 +373,7 @@ export const PRINT_NEXT_STEPS_FN = `print_tor_onions() {
     local attempt=0
     local out=""
     while [ "\$attempt" -lt 10 ]; do
-        out=\$(\$SUDO docker compose exec -T tor sh -c 'for f in $(find /var/lib/tor -name hostname 2>/dev/null); do printf "%s: %s\\n" "$(basename "$(dirname "$f")")" "$(cat "$f")"; done' </dev/null 2>/dev/null) || out=""
+        out=\$(runtime_compose exec -T tor sh -c 'for f in $(find /var/lib/tor -name hostname 2>/dev/null); do printf "%s: %s\\n" "$(basename "$(dirname "$f")")" "$(cat "$f")"; done' </dev/null 2>/dev/null) || out=""
         if [ -n "\$out" ]; then
             printf '%s\\n' "\$out" | sed 's/^/  /'
             return 0
@@ -361,12 +381,12 @@ export const PRINT_NEXT_STEPS_FN = `print_tor_onions() {
         attempt=\$((attempt + 1))
         sleep 2
     done
-    echo -e "  \${YELLOW}Addresses not ready yet. Run:\${NC} docker compose logs tor"
+    echo -e "  \${YELLOW}Addresses not ready yet. Run:\${NC} \$(compose_hint) logs tor"
 }
 
 print_next_steps() {
     section "Next steps"
-    \$SUDO docker compose ps </dev/null || true
+    runtime_compose ps </dev/null || true
 
     echo -e "\\n\${BLUE}Access:\${NC}"
 __ACCESS_URLS__
@@ -399,10 +419,12 @@ __SECRET_WARNINGS__
         echo -e "\\n\${GREEN}Monero Suite installation completed.\${NC}"
     fi
     echo -e "Containers were still running a few seconds after start.\\n"
+    local compose_cmd
+    compose_cmd=\$(compose_hint)
     echo -e "\${BLUE}Useful commands:\${NC}"
     echo -e "  \${YELLOW}cd \$INSTALL_DIR\${NC}         — Change to the installation directory"
-    echo -e "  \${YELLOW}docker compose ps\${NC}        — Check the status of the containers"
-    echo -e "  \${YELLOW}docker compose logs -f\${NC}   — View container logs (exit with Ctrl+C)"
+    echo -e "  \${YELLOW}\${compose_cmd} ps\${NC}        — Check the status of the containers"
+    echo -e "  \${YELLOW}\${compose_cmd} logs -f\${NC}   — View container logs (exit with Ctrl+C)"
 }`
 
 /** Collect SSH listen ports from session, sockets, sshd -T, systemd, and config. Shared with tests. */
@@ -561,7 +583,7 @@ detect_ssh_ports() {
     fi
 }`;
 
-export const DOCKER_INSTALLATION_TEMPLATE = `#!/bin/bash
+export const INSTALLER_TEMPLATE = `#!/bin/bash
 
 # Colors
 RED='\\033[0;31m'
@@ -880,16 +902,44 @@ setup_firewall() {
     fi
 }
 
+# Check whether the configured container runtime and a Compose provider are available
+runtime_is_available() {
+    case "\${CONTAINER_RUNTIME:-docker}" in
+        podman)
+            command -v podman >/dev/null 2>&1 || return 1
+            podman compose version >/dev/null 2>&1
+            ;;
+        docker)
+            command -v docker >/dev/null 2>&1 || return 1
+            case "\$(docker --version 2>&1)" in
+                *[Pp]odman*) return 1 ;;
+            esac
+            docker compose version >/dev/null 2>&1
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+}
+
+ensure_runtime_service() {
+    if [ "\${CONTAINER_RUNTIME:-docker}" = "podman" ]; then
+        run_cmd \$SUDO systemctl enable --now podman.socket &
+        show_spinner \$! "Enabling Podman socket service to start on boot"
+    else
+        run_cmd \$SUDO systemctl enable --now docker &
+        show_spinner \$! "Ensuring Docker service is enabled"
+    fi
+}
+
 # Function to install Docker using convenience script
 install_docker() {
     section "Docker Installation"
 
     # Skip if Docker is already installed and working
-    if docker --version > /dev/null 2>&1 && docker compose version > /dev/null 2>&1; then
-        echo -e "\${GREEN}[✓] Docker is already installed:\${NC} $(docker --version)"
-        # Still ensure the service is enabled
-        run_cmd $SUDO systemctl enable --now docker &
-        show_spinner $! "Ensuring Docker service is enabled"
+    if runtime_is_available; then
+        echo -e "\${GREEN}[✓] Docker is already installed:\${NC} \$(docker --version)"
+        ensure_runtime_service
         return
     fi
 
@@ -898,33 +948,71 @@ install_docker() {
     echo -e "This can take several minutes.\\n"
 
     run_cmd curl -fsSL https://get.docker.com -o /tmp/get-docker.sh &
-    show_spinner $! "Downloading Docker install script from get.docker.com"
+    show_spinner \$! "Downloading Docker install script from get.docker.com"
 
-    run_cmd $SUDO sh /tmp/get-docker.sh &
-    show_spinner $! "Installing Docker Engine, CLI, containerd, and Compose plugin"
+    run_cmd \$SUDO sh /tmp/get-docker.sh &
+    show_spinner \$! "Installing Docker Engine, CLI, containerd, and Compose plugin"
 
     rm -f /tmp/get-docker.sh
 
     # Ensure Docker daemon is started and enabled on boot
-    run_cmd $SUDO systemctl enable --now docker &
-    show_spinner $! "Enabling Docker service to start on boot"
+    ensure_runtime_service
 
-    if [ -n "$SUDO" ]; then
+    if [ -n "\$SUDO" ]; then
         if ! getent group docker > /dev/null; then
-            run_cmd $SUDO groupadd docker &
-            show_spinner $! "Creating docker group"
+            run_cmd \$SUDO groupadd docker &
+            show_spinner \$! "Creating docker group"
         fi
-        run_cmd $SUDO usermod -aG docker $USER &
-        show_spinner $! "Adding user '$USER' to docker group"
-        echo -e "\n\${YELLOW}Note: \$USER was added to the docker group. This script keeps using sudo for docker, so you can continue now. Log out and back in later if you want to run docker without sudo.\${NC}"
+        run_cmd \$SUDO usermod -aG docker \$USER &
+        show_spinner \$! "Adding user '\$USER' to docker group"
+        echo -e "\\n\${YELLOW}Note: \$USER was added to the docker group. This script keeps using sudo for docker, so you can continue now. Log out and back in later if you want to run docker without sudo.\${NC}"
     fi
 
-    if docker --version > /dev/null 2>&1; then
-        echo -e "\n\${GREEN}[✓] Docker installed successfully:\${NC} $(docker --version)"
+    if runtime_is_available; then
+        echo -e "\\n\${GREEN}[✓] Docker installed successfully:\${NC} \$(docker --version)"
     else
-        echo -e "\n\${RED}Docker installation failed. Re-run with --verbose for details.\${NC}"
+        echo -e "\\n\${RED}Docker installation failed. Re-run with --verbose for details.\${NC}"
         exit 1
     fi
+}
+
+# Function to install Podman and a Compose provider from the distro packages
+install_podman() {
+    section "Podman Installation"
+
+    if runtime_is_available; then
+        echo -e "\${GREEN}[✓] Podman is already installed:\${NC} \$(podman --version)"
+        ensure_runtime_service
+        return
+    fi
+
+    echo -e "Installing Podman and podman-compose from the system package manager."
+    echo -e "This can take several minutes.\\n"
+
+    run_cmd pkg_install podman podman-compose &
+    show_spinner \$! "Installing Podman and podman-compose"
+
+    # The rootful Podman socket exposes the Docker-compatible API used by
+    # Traefik, Watchtower, and Portainer and by podman compose providers.
+    ensure_runtime_service
+
+    if runtime_is_available; then
+        echo -e "\\n\${GREEN}[✓] Podman installed successfully:\${NC} \$(podman --version)"
+    else
+        echo -e "\\n\${RED}Podman installation failed. Re-run with --verbose for details.\${NC}"
+        exit 1
+    fi
+}
+
+install_runtime() {
+    case "\${CONTAINER_RUNTIME:-docker}" in
+        podman)
+            install_podman
+            ;;
+        *)
+            install_docker
+            ;;
+    esac
 }
 
 # Main execution
@@ -933,6 +1021,7 @@ FIREWALL_WARNINGS=()
 trap 'stop_sudo_keepalive' EXIT
 
 NETWORK_MODE="\${NETWORK_MODE_PLACEHOLDER}"
+CONTAINER_RUNTIME="\${CONTAINER_RUNTIME_PLACEHOLDER}"
 INSTALL_SERVICES=\${INSTALL_SERVICES_PLACEHOLDER}
 CONFIGURE_FIREWALL="\${CONFIGURE_FIREWALL_PLACEHOLDER}"
 FIREWALL_PORTS="\${FIREWALL_PORTS_PLACEHOLDER}"
@@ -964,7 +1053,7 @@ fi
 run_cmd pkg_install curl &
 show_spinner $! "Installing packages: curl"
 
-install_docker
+install_runtime
 `;
 
 export const SETUP_TEMPLATE = `
@@ -985,9 +1074,9 @@ setup_monero_suite() {
     run_cmd mkdir -p "$INSTALL_DIR" &
     show_spinner $! "Creating directory $INSTALL_DIR"
 
-    # Write Docker Compose file
+    # Write Compose file
     if ! cat > "$INSTALL_DIR"/docker-compose.yml << 'MONERO_COMPOSE_EOF'
-\${DOCKER_COMPOSE_CONTENT}
+\${COMPOSE_CONTENT}
 MONERO_COMPOSE_EOF
     then
         printf "\${RED}[✗]\${NC} Writing docker-compose.yml to %s\\n" "$INSTALL_DIR"
@@ -1048,10 +1137,23 @@ export const COMPLETION_TEMPLATE = `
     fi
 
     report_container_failure() {
-        $SUDO docker compose ps </dev/null || true
-        $SUDO docker compose logs --tail=80 </dev/null || true
+        runtime_compose ps </dev/null || true
+        runtime_compose logs --tail=80 </dev/null || true
         echo -e "\${RED}Re-run with --verbose if the logs above are not enough.\${NC}"
         exit 1
+    }
+
+    failed_containers() {
+        if [ "\${CONTAINER_RUNTIME:-docker}" = "podman" ]; then
+            local ids
+            ids=\$(\$SUDO podman ps -aq --filter label=${PROJECT_LABEL_KEY}=${COMPOSE_PROJECT_NAME} 2>/dev/null) || return 1
+            [ -n "\$ids" ] || return 0
+            local inspected
+            inspected=\$(\$SUDO podman inspect --format '{{.Name}} {{.State.Status}}' \$ids 2>/dev/null) || return 1
+            printf '%s\\n' "\$inspected" | awk '\$2 == "restarting" || \$2 == "exited" || \$2 == "dead" { print \$1 }'
+        else
+            run_compose ps -q --status restarting --status exited --status dead
+        fi
     }
 
     echo -e "Starting Monero Suite containers..."
@@ -1064,7 +1166,7 @@ export const COMPLETION_TEMPLATE = `
     echo -e "Checking that containers stay running..."
     sleep "\${STARTUP_SETTLE_SECONDS:-5}"
     local failed=""
-    if ! failed=\$(run_compose ps -q --status restarting --status exited --status dead); then
+    if ! failed=\$(failed_containers); then
         echo -e "\${RED}[✗]\${NC} Could not read container status"
         report_container_failure
     fi

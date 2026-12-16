@@ -13,7 +13,7 @@ export default function Home() {
         <div className="hero">
           <div className="wrap">
             <h1>Build your <span>Monero</span> stack</h1>
-            <p>Configure your node, add services, and deploy with an install script or Docker Compose.</p>
+            <p>Configure your node, add services, and deploy with an install script or Compose.</p>
           </div>
         </div>
         <Suspense fallback={<div className="wrap loading" role="status">Loading your stack…</div>}>

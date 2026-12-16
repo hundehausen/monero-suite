@@ -5,8 +5,10 @@ import { parseAsBoolean, parseAsStringEnum, useQueryState } from "nuqs";
 
 import {
   Architecture,
+  ContainerRuntime,
   NetworkMode,
   architectures,
+  containerRuntimes,
   networkModes,
   useMonerodService,
   useMonerodStagenetService,
@@ -49,6 +51,12 @@ export const useServices = () => {
     "architecture",
     parseAsStringEnum(Object.values(architectures)).withDefault(
       architectures.linuxAmd
+    )
+  );
+  const [containerRuntime, setContainerRuntime] = useQueryState<ContainerRuntime>(
+    "containerRuntime",
+    parseAsStringEnum(Object.values(containerRuntimes)).withDefault(
+      containerRuntimes.docker
     )
   );
   const [networkMode, setNetworkMode] = useQueryState<NetworkMode>(
@@ -143,6 +151,8 @@ export const useServices = () => {
   const stateFunctions = useStableObject({
     architecture,
     setArchitecture,
+    containerRuntime,
+    setContainerRuntime,
     networkMode,
     setNetworkMode,
     firewallMode,
@@ -201,6 +211,7 @@ export const useServices = () => {
 
   const config = useStableObject({
     architecture,
+    containerRuntime,
     networkMode,
     firewallMode,
     upgradeSystemPackages,

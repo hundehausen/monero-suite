@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createMoneroPayService } from "./moneropay";
-import { DOCKER_IMAGES, SERVICE_PORTS } from "@/lib/constants";
+import { CONTAINER_IMAGES, SERVICE_PORTS } from "@/lib/constants";
 import { makeFullConfig } from "@/lib/make-full-config";
 
 const pay = createMoneroPayService(
@@ -18,7 +18,7 @@ describe("createMoneroPayService", () => {
       ports: string[];
       depends_on: Record<string, unknown>;
     };
-    expect(c.image).toBe(DOCKER_IMAGES.moneroPay);
+    expect(c.image).toBe(CONTAINER_IMAGES.moneroPay);
     expect(c.environment.RPC_ADDRESS).toBe(
       `http://monero-wallet-rpc:${SERVICE_PORTS.moneroWalletRpc}/json_rpc`
     );
